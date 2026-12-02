@@ -1,5 +1,5 @@
 // Paste the deployed Apps Script /exec URL here after authorization.
-const PUJA_WEB_APP_URL = '';
+const PUJA_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyOS72E8qqdFCSXex9DZRESBOddIPZi9N1DT2kdRKjvEbF0Ps9GPiaELLJUuaUFzUJR/exec';
 (function () {
   const frame = document.getElementById('puja-frame');
   if (!frame) return;
