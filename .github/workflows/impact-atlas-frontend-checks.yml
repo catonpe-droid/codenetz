@@ -1,0 +1,80 @@
+name: Impact Atlas frontend checks
+on:
+  push:
+    paths:
+      - 'impact-atlas/**'
+      - '.github/workflows/impact-atlas-frontend-checks.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser test runner
+        run: npm install --no-save playwright
+      - name: Browser
+        run: npx playwright install chromium --with-deps
+      - name: Test local frontend
+        run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 > /tmp/atlas-http.log 2>&1 &
+          node <<'JS'
+          const { chromium } = require('playwright');
+          const assert = require('node:assert/strict');
+          (async () => {
+            const browser = await chromium.launch({headless:true});
+            const page = await browser.newPage({viewport:{width:1440,height:900},acceptDownloads:true});
+            const errors = [];
+            page.on('pageerror', e => errors.push(e.message));
+            await page.route('**/*', route => route.request().url().startsWith('http://127.0.0.1:8080') ? route.continue() : route.abort());
+            await page.goto('http://127.0.0.1:8080/impact-atlas/', {waitUntil:'domcontentloaded'});
+            await page.waitForSelector('#kpis .kpi');
+            const visit = async v => {await page.locator('.nav[data-view="'+v+'"]').click(); assert.equal(await page.locator('#'+v).isVisible(), true);};
+            const change = async (id,v) => {await page.locator('#'+id).fill(v);await page.locator('#'+id).dispatchEvent('change');};
+            assert.match(await page.locator('#filterSummary').innerText(), /120/);
+            await visit('data');
+            assert.equal(await page.locator('#records tbody tr').count(),25);
+            await page.locator('#recordPager [data-page=next]').click();
+            assert.match(await page.locator('#recordPager').innerText(),/Page 2/);
+            await page.locator('#recordSearch').fill('Kenya');
+            assert.equal(await page.locator('#records tbody tr').count(),24);
+            await page.locator('#recordSearch').fill('');
+            await change('periodFrom','2026-08'); await change('periodTo','2026-09');
+            assert.match(await page.locator('#filterSummary').innerText(),/40/);
+            await visit('analytics');
+            assert.match(await page.locator('#periodCompare').innerText(),/2026-09/);
+            await page.locator('#resetFilters').click();
+            await visit('builder'); await page.locator('#exampleLayout').click();
+            assert.equal(await page.locator('#dashboardCanvas .board-card').count(),3);
+            await page.locator('#dashboardCanvas [data-move="0"][data-step="1"]').click();
+            assert.match(await page.locator('#dashboardCanvas .board-card').first().innerText(),/Monthly reporting trend/);
+            await visit('geography');
+            assert.equal(await page.locator('#geoContext').isVisible(),true);
+            await visit('executive');
+            assert.equal(await page.locator('#reportScope').isVisible(),true);
+            await visit('workflow'); assert.equal(await page.locator('#workflowTable tbody tr').count(),25);
+            await visit('evidence'); await visit('indicators'); await visit('projects'); await visit('quality'); await visit('sources'); await visit('admin'); await visit('help'); await visit('about'); await visit('overview');
+            await page.locator('#tourButton').click(); assert.equal(await page.locator('#tourDialog').isVisible(),true);
+            await page.locator('#tourNext').click(); assert.match(await page.locator('#tourStep').innerText(),/2 of 6/); await page.locator('#tourClose').click();
+            await page.locator('#alertsButton').click(); assert.equal(await page.locator('#alertItems .alert-item').count(),3); await page.locator('#alertsClose').click();
+            await page.locator('#focusButton').click(); assert.equal(await page.locator('body').evaluate(el=>el.classList.contains('focus-mode')),true); await page.locator('#focusButton').click();
+            await page.locator('#language').selectOption('fr'); assert.equal(await page.locator('html').getAttribute('lang'),'fr'); await page.locator('#language').selectOption('en');
+            await page.screenshot({path:'/tmp/atlas-desktop.png',fullPage:true});
+            await page.setViewportSize({width:390,height:844}); await page.reload(); await page.waitForSelector('#kpis .kpi'); 
+            assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2),true,'mobile horizontal overflow');
+            await page.screenshot({path:'/tmp/atlas-mobile.png',fullPage:true});
+            assert.deepEqual(errors,[]);
+            await browser.close(); console.log('Frontend browser checks passed. External map/XLSX services intentionally blocked in this test.');
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atlas-frontend-preview
+          path: /tmp/atlas-*.png
+          if-no-files-found: ignore
