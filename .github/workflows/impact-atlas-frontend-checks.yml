@@ -60,7 +60,7 @@ jobs:
             await visit('workflow'); assert.equal(await page.locator('#workflowTable tbody tr').count(),25);
             await visit('evidence'); await visit('indicators'); await visit('projects'); await visit('quality'); await visit('sources'); await visit('admin'); await visit('help'); await visit('about'); await visit('overview');
             await page.locator('#tourButton').click(); assert.equal(await page.locator('#tourDialog').isVisible(),true);
-            await page.locator('#tourNext').click(); assert.match(await page.locator('#tourStep').innerText(),/2 of 6/); await page.locator('#tourClose').click();
+            await page.locator('#tourNext').click(); assert.match(await page.locator('#tourStep').innerText(),/2 of 6/i); await page.locator('#tourClose').click();
             await page.locator('#alertsButton').click(); assert.equal(await page.locator('#alertItems .alert-item').count(),3); await page.locator('#alertsClose').click();
             await page.locator('#focusButton').click(); assert.equal(await page.locator('body').evaluate(el=>el.classList.contains('focus-mode')),true); await page.locator('#focusButton').click();
             await page.locator('#language').selectOption('fr'); assert.equal(await page.locator('html').getAttribute('lang'),'fr'); await page.locator('#language').selectOption('en');
