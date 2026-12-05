@@ -261,6 +261,39 @@ function removeLogo(){logoReadId++;logoLoading=false;pendingLogo='';if($('logoFi
 function saveSettings(){if(busy||logoLoading)return;for(let k of ['bank','account','ifsc','upi','gstin','layout'])db.settings[k]=$(k).value.trim();db.settings.logo=safeLogo(pendingLogo);save('Company settings updated (including logo)')}
 function audit(){$('app').innerHTML='<div class="panel"><h2>कामकाजाचा इतिहास</h2>'+table(['वेळ','कृती'],db.audit.map(x=>[E(x.time),E(x.action)]))+'</div>'}
 function guide(){$('app').innerHTML='<div class="panel"><h2>सॉफ्टवेअर वापरण्याची पद्धत</h2><p>१. सेटिंग्जमध्ये कंपनीचा लोगो आणि खात्री केलेली बँक व GST माहिती भरा.</p><p>२. दरपत्रकात जाहिरातींचे दर निश्चित करा. दराच्या एककानुसार संख्या किंवा दिवस भरा.</p><p>३. नवीन बुकिंगमध्ये जाहिरातदार व मोहिमेची माहिती भरा. प्रत्येक माध्यमासाठी स्वतंत्र ओळ जोडा.</p><p>४. बुकिंग सेव्ह करा. तीनपैकी बिलाचा डिझाइन निवडा. PDF सेव्ह करून ग्राहकाला पाठवा.</p><p>५. प्रत्येक पेमेंटची नोंद करून पावती द्या.</p><p>६. प्रसिद्धी तारीख व पुराव्याची लिंक अपडेट करा. अहवाल आणि बॅकअप डाउनलोड करा.</p><p class="notice">प्रत्यक्ष कामासाठी सुरक्षित प्रवेश वापरा. डेमोमध्ये ग्राहकांची माहिती भरू नका.</p></div>'}
-const restoredKey=recallKey();showWorkspace();if(restoredKey)connectLive(restoredKey);else openConnect();
+function startDashboard(){
+ const restoredKey=recallKey();
+ showWorkspace();
+ const launchMode=new URLSearchParams(location.search).get('privateLauncher')==='1';
+ const parentWindow=window.opener;
+ if(!launchMode||!parentWindow){
+  if(restoredKey)connectLive(restoredKey);else openConnect();
+  return;
+ }
+ // A private desktop launcher passes a password in a direct window message;
+ // no credential is embedded in the public repository, query string or URL.
+ const nonce=crypto.randomUUID();let finished=false,timer;
+ function clean(){
+  window.removeEventListener('message',receive);
+  clearTimeout(timer);
+  const url=new URL(location.href);url.searchParams.delete('privateLauncher');
+  try{history.replaceState(null,'',url.pathname+url.search+url.hash)}catch(e){}
+  try{window.opener=null}catch(e){}
+ }
+ function fallback(){
+  if(finished)return;finished=true;clean();
+  if(restoredKey)connectLive(restoredKey);else openConnect();
+ }
+ function receive(event){
+  const d=event.data;
+  if(finished||event.source!==parentWindow||event.origin!=='null'||!d||d.type!=='addesk-private-launch'||
+     d.nonce!==nonce||typeof d.password!=='string'||d.password.length<8||d.password.length>512)return;
+  finished=true;clean();connectLive(d.password);
+ }
+ window.addEventListener('message',receive);
+ timer=setTimeout(fallback,12000);
+ try{parentWindow.postMessage({type:'addesk-launch-ready',nonce},'*')}catch(e){fallback()}
+}
+startDashboard();
 $('connectDialog').addEventListener('cancel',e=>{if(busy)e.preventDefault();else{$('accessKey').value='';$('loginMessage').textContent=''}});
 </script></body></html>
