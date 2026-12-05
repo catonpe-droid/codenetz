@@ -99,7 +99,7 @@ label{color:#41536a;font-weight:600;font-size:13px}th{background:#eef2f7;color:#
 .invoice .invoice-logo{display:block;max-width:105px;max-height:72px;width:auto;height:auto;object-fit:contain;background:#fff;padding:3px;border-radius:2px;flex-shrink:0}
 .invoice .invhead>div:last-child{flex-shrink:0}.invoice .invhead h1{margin-bottom:5px}
 @media print{.invoice .invoice-logo{max-width:30mm;max-height:19mm}.invoice .invoice-brand{gap:3mm}.invoice{padding:0;max-width:none}.invoice .scroll{overflow:visible}.invoice tr{break-inside:avoid}.invoice .invhead{break-inside:avoid}.invoice .grid{grid-template-columns:1.35fr 1fr}.invoice .totals{break-inside:avoid}}
-dialog#connectDialog{border:1px solid #cfd9e4;border-radius:8px;padding:23px;width:min(430px,calc(100% - 28px));color:#243247;box-shadow:0 8px 40px #172b4033}dialog#connectDialog::backdrop{background:#172b4066}.connect-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}.connect-heading h2{margin:0}#connectDialog .muted{margin:10px 0}#connectDialog input{margin-bottom:10px}#mode{font-size:13px}body[data-mode="disconnected"] #mode{background:#fff8e9;border-color:#ebd9ba;color:#74592f}</style></head><body><aside><div class="brand">◈ AdDesk<small>MUKTARANG MULTIMEDIA</small></div><nav id="nav"></nav><p class="muted" style="padding:16px 10px;color:#9eb5d1">CodeNetz · Media operations</p></aside><main><header><div><div class="muted">जाहिरात व बिलिंग व्यवस्थापन / MUKTARANG MULTIMEDIA</div><h1 id="heading">डॅशबोर्ड</h1></div><div class="header-actions"><button class="light" id="demoTop" hidden onclick="enterDemo()">डेमो</button><button class="light" id="connectTop" onclick="openConnect()">डेटाबेस जोडा</button><button class="light" id="sessionExit" hidden onclick="exitWorkspace()">बाहेर पडा</button><button id="newBookingTop" hidden onclick="go('New booking')">＋ नवीन बुकिंग</button></div></header><div class="notice" id="mode">प्रात्यक्षिक प्रणाली • फक्त काल्पनिक माहिती वापरा. प्रत्यक्ष कामासाठी खासगी डेटाबेस आवश्यक आहे.</div><div id="app"></div></main><dialog id="connectDialog" aria-labelledby="connectTitle"><form onsubmit="event.preventDefault();connectLive()"><div class="connect-heading"><h2 id="connectTitle">डेटाबेस जोडणी</h2><button type="button" class="light" onclick="closeConnect()" aria-label="बंद करा">×</button></div><p class="muted">खासगी Google Sheets डेटाबेससाठी एकदाच या टॅबमध्ये पासवर्ड भरा.</p><label for="accessKey">पासवर्ड</label><input id="accessKey" type="password" required minlength="8" autocomplete="current-password" placeholder="पासवर्ड"><p class="muted">हा टॅब रिफ्रेश केल्यावर जोडणी आपोआप होईल. सामायिक संगणकावर काम पूर्ण झाल्यावर डिस्कनेक्ट करा.</p><button id="loginButton" type="submit">डेटाबेस जोडा</button><p id="loginMessage" role="status" class="muted"></p></form></dialog><div id="toast"></div><div id="savingOverlay" hidden><div class="panel">डेटाबेसमध्ये नोंद सेव्ह होत आहे...</div></div>
+dialog#connectDialog{border:1px solid #cfd9e4;border-radius:8px;padding:23px;width:min(430px,calc(100% - 28px));color:#243247;box-shadow:0 8px 40px #172b4033}dialog#connectDialog::backdrop{background:#172b4066}.connect-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}.connect-heading h2{margin:0}#connectDialog .muted{margin:10px 0}#connectDialog input{margin-bottom:10px}#mode{font-size:13px}body[data-mode="disconnected"] #mode{background:#fff8e9;border-color:#ebd9ba;color:#74592f}</style></head><body><aside><div class="brand">◈ AdDesk<small>MUKTARANG MULTIMEDIA</small></div><nav id="nav"></nav><p class="muted" style="padding:16px 10px;color:#9eb5d1">CodeNetz · Media operations</p></aside><main><header><div><div class="muted">जाहिरात व बिलिंग व्यवस्थापन / MUKTARANG MULTIMEDIA</div><h1 id="heading">डॅशबोर्ड</h1></div><div class="header-actions"><button class="light" id="demoTop" hidden onclick="enterDemo()">डेमो</button><button class="light" id="connectTop" onclick="openConnect()">डेटाबेस जोडा</button><button class="light" id="sessionExit" hidden onclick="exitWorkspace()">बाहेर पडा</button><button id="newBookingTop" hidden onclick="go('New booking')">＋ नवीन बुकिंग</button></div></header><div class="notice" id="mode">प्रात्यक्षिक प्रणाली • फक्त काल्पनिक माहिती वापरा. प्रत्यक्ष कामासाठी खासगी डेटाबेस आवश्यक आहे.</div><div id="app"></div></main><dialog id="connectDialog" aria-labelledby="connectTitle"><form onsubmit="event.preventDefault();connectLive()"><div class="connect-heading"><h2 id="connectTitle">डेटाबेस जोडणी</h2><button type="button" class="light" onclick="closeConnect()" aria-label="बंद करा">×</button></div><p class="muted">या ब्राउझरमध्ये पहिल्यांदा पासवर्ड भरा.</p><label for="accessKey">पासवर्ड</label><input id="accessKey" type="password" required minlength="8" autocomplete="current-password" placeholder="पासवर्ड"><p class="muted">नवीन सर्व्हर आवृत्तीत जोडणी सात दिवस लक्षात राहील. सामायिक संगणकावर काम पूर्ण झाल्यावर सुरक्षितपणे बाहेर पडा.</p><button id="loginButton" type="submit">डेटाबेस जोडा</button><p id="loginMessage" role="status" class="muted"></p></form></dialog><div id="toast"></div><div id="savingOverlay" hidden><div class="panel">डेटाबेसमध्ये नोंद सेव्ह होत आहे...</div></div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), money=x=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'}).format(x||0), rnd=x=>Math.round((Number(x)||0)*100)/100, today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()), id=()=>crypto.randomUUID(), statuses=['Booking Confirmed','Artwork Pending','Artwork Approved','Scheduled','Published','Cancelled'];
@@ -112,36 +112,41 @@ async function api(action,extra={}){
  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),45000);
  try{const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action,key:apiKey,...extra}),redirect:'follow',credentials:'omit',cache:'no-store',signal:controller.signal});
  if(!res.ok)throw Error('HTTP '+res.status);
- const raw=await res.text();let out;try{out=JSON.parse(raw)}catch(e){throw Error('API v2 response not received. Check the Apps Script deployment.')}
+ const raw=await res.text();let out;try{out=JSON.parse(raw)}catch(e){throw Error('API response not received. Check the Apps Script deployment.')}
  if(!out.ok)throw Error(out.error||'API request failed');return out.result;
  }finally{clearTimeout(timer)}
 }
-const SESSION_KEY='addesk-tab-access-v1';
-function forgetKey(){try{sessionStorage.removeItem(SESSION_KEY)}catch(e){}}
-function recallKey(){try{return sessionStorage.getItem(SESSION_KEY)||''}catch(e){return ''}}
-function rememberKey(key){try{sessionStorage.setItem(SESSION_KEY,key)}catch(e){}}
+const SESSION_KEY='addesk-tab-access-v1',TRUST_KEY='addesk-trusted-v4';
+function forgetKey(){try{sessionStorage.removeItem(SESSION_KEY)}catch(e){}try{localStorage.removeItem(TRUST_KEY)}catch(e){}}
+function recallKey(){try{let t=localStorage.getItem(TRUST_KEY)||'';if(/^adt1_[0-9a-f]{64}$/i.test(t))return t}catch(e){}try{return sessionStorage.getItem(SESSION_KEY)||''}catch(e){return ''}}
+function rememberKey(key){if(/^adt1_[0-9a-f]{64}$/i.test(key)){try{localStorage.setItem(TRUST_KEY,key);sessionStorage.removeItem(SESSION_KEY)}catch(e){try{sessionStorage.setItem(SESSION_KEY,key)}catch(e2){}}}else{try{sessionStorage.setItem(SESSION_KEY,key)}catch(e){}}}
 function closeConnect(){if(busy)return;let d=$('connectDialog');if(d.open)d.close();$('accessKey').value='';$('loginMessage').textContent=''}
 function openConnect(message=''){if(busy)return;if(workspaceMode==='demo'&&db.audit.length&&!confirm('प्रात्यक्षिक नोंदी प्रत्यक्ष डेटाबेसमध्ये जाणार नाहीत. पुढे जायचे?'))return;let d=$('connectDialog');$('accessKey').value='';$('loginMessage').textContent=message;if(!d.open)d.showModal()}
 function showLock(message=''){
- forgetKey();apiKey='';backend=false;busy=false;db=blank();confirmed='';saveFailed=false;rev=0;page='Overview';period='';filter='';editing=null;selected=null;listMode='all';workspaceMode='disconnected';showWorkspace();if(message)toast(message);
+ forgetKey();apiKey='';backend=false;busy=false;db=blank();confirmed='';saveFailed=false;rev=0;page='Overview';period='';filter='';editing=null;selected=null;listMode='all';workspaceMode='disconnected';showWorkspace();if(message)toast(message);openConnect(message);
 }
 function showWorkspace(){
  document.body.dataset.mode=workspaceMode;
- $('newBookingTop').hidden=false;$('sessionExit').hidden=workspaceMode==='disconnected';$('mode').hidden=false;$('connectTop').hidden=backend;
- $('sessionExit').textContent=backend?'डेटाबेस डिस्कनेक्ट करा':'डेमो बंद करा';
- $('mode').textContent=backend?'Google Sheets डेटाबेस जोडलेला आहे':workspaceMode==='demo'?'प्रात्यक्षिक • तात्पुरता डेटा; प्रत्यक्ष ग्राहकांची माहिती भरू नका.':'डेटाबेस जोडलेला नाही. खालील आकडे प्रत्यक्ष व्यवसायाचे नाहीत. नोंदी करण्यासाठी डेटाबेस जोडा.';
- $('demoTop').hidden=workspaceMode!=='disconnected';
+ $('newBookingTop').hidden=false;$('sessionExit').hidden=!backend&&workspaceMode!=='demo';$('mode').hidden=false;$('connectTop').hidden=true;
+ $('sessionExit').textContent=backend?'सुरक्षितपणे बाहेर पडा':'डेमो बंद करा';
+ $('mode').textContent=backend?'Google Sheets डेटाबेस जोडलेला आहे':workspaceMode==='demo'?'प्रात्यक्षिक • तात्पुरता डेटा; प्रत्यक्ष ग्राहकांची माहिती भरू नका.':'डेटाबेस जोडणी सुरू आहे. प्रत्यक्ष आकडेवारी जोडणीनंतर दिसेल.';
+ $('demoTop').hidden=true;
  page='Overview';busy=false;render();
 }
 async function connectLive(supplied=''){
- if(busy)return;const field=$('accessKey'),key=supplied||field.value;if(key.length<8){$('loginMessage').textContent='किमान ८ अक्षरांचा पासवर्ड आवश्यक आहे.';return}
+ if(busy)return;const field=$('accessKey'),key=supplied||field.value;if(key.length<8){openConnect('किमान ८ अक्षरांचा पासवर्ड आवश्यक आहे.');return}
  apiKey=key;field.value='';busy=true;$('loginButton').disabled=true;$('loginMessage').textContent='डेटाबेसशी जोडत आहे...';$('savingOverlay').hidden=false;
- try{const x=await api('load');db=x.data?JSON.parse(x.data):blank();rev=x.revision;confirmed=JSON.stringify(db);backend=true;workspaceMode='live';rememberKey(key);showWorkspace();closeConnect();toast('डेटाबेस जोडला आहे')}
- catch(e){forgetKey();apiKey='';busy=false;backend=false;$('loginMessage').textContent='जोडणी झाली नाही: '+e.message;if(supplied){showLock('डेटाबेस जोडणी पुन्हा करा.')}else{toast('डेटाबेस जोडणी अयशस्वी')}}
+ try{
+  if(!/^adt1_[0-9a-f]{64}$/i.test(key)){
+   try{const session=await api('trustedLogin');if(!session||!/^adt1_[0-9a-f]{64}$/i.test(session.token||''))throw Error('Invalid trusted session');apiKey=session.token}
+   catch(e){if(!/unknown action/i.test(e.message))throw e;apiKey=key}
+  }
+  const x=await api('load');db=x.data?JSON.parse(x.data):blank();rev=x.revision;confirmed=JSON.stringify(db);backend=true;workspaceMode='live';rememberKey(apiKey);showWorkspace();closeConnect();toast('डेटाबेस जोडला आहे')
+ }catch(e){forgetKey();apiKey='';busy=false;backend=false;$('loginMessage').textContent='जोडणी झाली नाही: '+e.message;if(supplied){showLock('डेटाबेस जोडणी पुन्हा करा.')}else{toast('डेटाबेस जोडणी अयशस्वी')}}
  finally{busy=false;$('loginButton').disabled=false;$('savingOverlay').hidden=true}
 }
 function enterDemo(){if(busy||backend)return;db=blank();workspaceMode='demo';backend=false;apiKey='';confirmed='';closeConnect();showWorkspace()}
-function exitWorkspace(){if(busy)return toast('सेव्ह प्रक्रिया चालू आहे.');if(workspaceMode==='demo'&&!confirm('डेमोमधील तात्पुरती माहिती हटेल. बाहेर पडायचे?'))return;showLock()}
+async function exitWorkspace(){if(busy)return toast('सेव्ह प्रक्रिया चालू आहे.');if(backend&&/^adt1_[0-9a-f]{64}$/i.test(apiKey)){busy=true;try{await api('logout')}catch(e){toast('सर्व्हरवरील सत्र बंद करण्याची पुष्टी मिळाली नाही.')}finally{busy=false}}showLock()}
 async function save(action){
  if(busy||workspaceMode==='disconnected'||saveFailed)return;
  db.audit.unshift({time:new Date().toISOString(),action});
@@ -226,12 +231,12 @@ function passwordPanel(){
 async function changePassword(){
  if(busy||!backend)return;
  const old=$('oldPass').value,next=$('newPass').value,repeat=$('repeatPass').value,msg=$('passwordMessage');
- if(old!==apiKey){msg.textContent='सध्याचा पासवर्ड चुकीचा आहे.';return}
+ if(!old){msg.textContent='सध्याचा पासवर्ड भरा.';return}
  if(next!==repeat){msg.textContent='दोन्ही नवीन पासवर्ड समान असणे आवश्यक आहे.';return}
  if(next.length<8||next.length>128||!/[A-Z]/.test(next)||!/[a-z]/.test(next)||!/[0-9]/.test(next)||!/[^A-Za-z0-9\s]/.test(next)||/\s/.test(next)){msg.textContent='पासवर्डमध्ये मोठे व छोटे इंग्रजी अक्षर, अंक आणि विशेष चिन्ह असावे. स्पेस नको.';return}
  if(next===old){msg.textContent='वेगळा नवीन पासवर्ड निवडा.';return}
  busy=true;$('changePasswordButton').disabled=true;msg.textContent='पासवर्ड बदलत आहे...';
- try{const result=await api('changePassword',{newPassword:next});if(!result||result.changed!==true)throw Error('Password change not confirmed');apiKey=next;rememberKey(next);for(const k of ['oldPass','newPass','repeatPass'])$(k).value='';msg.textContent='पासवर्ड यशस्वीरीत्या बदलला.';toast('पासवर्ड बदलला')}
+ try{const result=await api('changePassword',{oldPassword:old,newPassword:next});if(!result||result.changed!==true)throw Error('Password change not confirmed');apiKey=result.token||next;rememberKey(apiKey);for(const k of ['oldPass','newPass','repeatPass'])$(k).value='';msg.textContent='पासवर्ड यशस्वीरीत्या बदलला.';toast('पासवर्ड बदलला')}
  catch(e){msg.textContent='पासवर्ड बदलाची पुष्टी मिळाली नाही. '+e.message+' नवीन पासवर्ड लागू झाला आहे का ते पुन्हा डेटाबेस जोडून तपासा.';for(const k of ['oldPass','newPass','repeatPass'])$(k).value=''}
  finally{busy=false;$('changePasswordButton').disabled=false}
 }
@@ -256,6 +261,6 @@ function removeLogo(){logoReadId++;logoLoading=false;pendingLogo='';if($('logoFi
 function saveSettings(){if(busy||logoLoading)return;for(let k of ['bank','account','ifsc','upi','gstin','layout'])db.settings[k]=$(k).value.trim();db.settings.logo=safeLogo(pendingLogo);save('Company settings updated (including logo)')}
 function audit(){$('app').innerHTML='<div class="panel"><h2>कामकाजाचा इतिहास</h2>'+table(['वेळ','कृती'],db.audit.map(x=>[E(x.time),E(x.action)]))+'</div>'}
 function guide(){$('app').innerHTML='<div class="panel"><h2>सॉफ्टवेअर वापरण्याची पद्धत</h2><p>१. सेटिंग्जमध्ये कंपनीचा लोगो आणि खात्री केलेली बँक व GST माहिती भरा.</p><p>२. दरपत्रकात जाहिरातींचे दर निश्चित करा. दराच्या एककानुसार संख्या किंवा दिवस भरा.</p><p>३. नवीन बुकिंगमध्ये जाहिरातदार व मोहिमेची माहिती भरा. प्रत्येक माध्यमासाठी स्वतंत्र ओळ जोडा.</p><p>४. बुकिंग सेव्ह करा. तीनपैकी बिलाचा डिझाइन निवडा. PDF सेव्ह करून ग्राहकाला पाठवा.</p><p>५. प्रत्येक पेमेंटची नोंद करून पावती द्या.</p><p>६. प्रसिद्धी तारीख व पुराव्याची लिंक अपडेट करा. अहवाल आणि बॅकअप डाउनलोड करा.</p><p class="notice">प्रत्यक्ष कामासाठी सुरक्षित प्रवेश वापरा. डेमोमध्ये ग्राहकांची माहिती भरू नका.</p></div>'}
-const restoredKey=recallKey();showWorkspace();if(restoredKey)connectLive(restoredKey);
+const restoredKey=recallKey();showWorkspace();if(restoredKey)connectLive(restoredKey);else openConnect();
 $('connectDialog').addEventListener('cancel',e=>{if(busy)e.preventDefault();else{$('accessKey').value='';$('loginMessage').textContent=''}});
 </script></body></html>
