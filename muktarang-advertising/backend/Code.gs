@@ -1,5 +1,5 @@
 /**
- * AdDesk API v3. Frontend runs on CodeNetz; this script stores data only.
+ * AdDesk API v4. Frontend runs on CodeNetz; this script stores data only.
  * Keep SPREADSHEET_ID unchanged. Keep API_ACCESS_KEY in Script Properties; existing keys still work.
  * New passwords must be 8–128 characters with uppercase, lowercase, number and symbol.
  * Prefer a unique randomly generated password of at least 12 characters. Never commit it.
@@ -19,7 +19,7 @@ function sheet_(){
   if(!sh){sh=ss.insertSheet('Workspace');sh.appendRow(['Revision','Saved at','Saved by','JSON chunk']);}
   return sh;
 }
-function doGet(){return json_({ok:true,service:'Muktarang AdDesk API',version:3});}
+function doGet(){return json_({ok:true,service:'Muktarang AdDesk API',version:4});}
 function json_(value){return ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON);}
 function validKey_(candidate){
   var secret=PropertiesService.getScriptProperties().getProperty('API_ACCESS_KEY')||'';
@@ -31,38 +31,67 @@ function validKey_(candidate){
 function passwordPolicy_(p){
   return typeof p==='string'&&p.length>=8&&p.length<=128&&/[A-Z]/.test(p)&&/[a-z]/.test(p)&&/[0-9]/.test(p)&&/[^A-Za-z0-9\s]/.test(p)&&!/\s/.test(p);
 }
+function tokenHash_(s){
+ return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,s,Utilities.Charset.UTF_8).map(function(x){return ('0'+(x&255).toString(16)).slice(-2);}).join('');
+}
+function sessions_(props,now){
+ var sessions;try{sessions=JSON.parse(props.getProperty('AD_TRUSTED_SESSIONS')||'[]');}catch(e){sessions=[];}
+ return Array.isArray(sessions)?sessions.filter(function(s){return s&&typeof s.hash==='string'&&s.until>now;}):[];
+}
+function issueToken_(props,sessions,now){
+ var token='adt1_'+(Utilities.getUuid()+Utilities.getUuid()).replace(/-/g,'');
+ sessions.push({hash:tokenHash_(token),until:now+7*86400000});
+ props.setProperty('AD_TRUSTED_SESSIONS',JSON.stringify(sessions.slice(-10)));
+ return token;
+}
 function authenticate_(q){
-  var lock=LockService.getScriptLock();lock.waitLock(10000);
-  try{
-    var props=PropertiesService.getScriptProperties(),now=Date.now();
-    var state;try{state=JSON.parse(props.getProperty('AD_AUTH_LIMIT')||'{}');}catch(e){state={};}
-    if(Number(state.until||0)>now)throw new Error('Too many attempts. Try again in five minutes.');
-    if(!state.start||now-state.start>600000||state.until)state={start:now,count:0,until:0};
-    if(!validKey_(q.key)){
-      state.count=(state.count||0)+1;
-      if(state.count>=5)state.until=now+300000;
-      props.setProperty('AD_AUTH_LIMIT',JSON.stringify(state));
-      throw new Error(state.until?'Too many attempts. Try again in five minutes.':'Incorrect password');
-    }
-    props.deleteProperty('AD_AUTH_LIMIT');
-    if(q.action==='changePassword'){
-      if(!passwordPolicy_(q.newPassword))throw new Error('Use 8–128 characters with uppercase, lowercase, number and symbol; no spaces.');
-      if(q.newPassword===q.key)throw new Error('Choose a different password.');
-      props.setProperty('API_ACCESS_KEY',q.newPassword);
-    }
-  }finally{lock.releaseLock();}
+ var lock=LockService.getScriptLock();lock.waitLock(10000);
+ try{
+  var props=PropertiesService.getScriptProperties(),now=Date.now(),sessions=sessions_(props,now);
+  var isToken=typeof q.key==='string'&&/^adt1_[0-9a-f]{64}$/i.test(q.key);
+  var hash=isToken?tokenHash_(q.key):'',trusted=isToken&&sessions.some(function(s){return s.hash===hash;});
+  if(isToken&&!trusted)throw new Error('Trusted session expired. Reconnect with password.');
+  if(!isToken){
+   var state;try{state=JSON.parse(props.getProperty('AD_AUTH_LIMIT')||'{}');}catch(e){state={};}
+   if(Number(state.until||0)>now)throw new Error('Too many attempts. Try again in five minutes.');
+   if(!state.start||now-state.start>600000||state.until)state={start:now,count:0,until:0};
+   if(!validKey_(q.key)){
+    state.count=(state.count||0)+1;if(state.count>=5)state.until=now+300000;
+    props.setProperty('AD_AUTH_LIMIT',JSON.stringify(state));
+    throw new Error(state.until?'Too many attempts. Try again in five minutes.':'Incorrect password');
+   }
+   props.deleteProperty('AD_AUTH_LIMIT');
+  }
+  if(q.action==='trustedLogin'){
+   if(isToken)throw new Error('Password required');
+   return {token:issueToken_(props,sessions,now),expiresInDays:7};
+  }
+  if(q.action==='logout'){
+   if(isToken)props.setProperty('AD_TRUSTED_SESSIONS',JSON.stringify(sessions.filter(function(s){return s.hash!==hash;})));
+   return {loggedOut:true};
+  }
+  if(q.action==='changePassword'){
+   if(isToken&&!validKey_(q.oldPassword))throw new Error('Incorrect current password');
+   if(!passwordPolicy_(q.newPassword))throw new Error('Use 8–128 characters with uppercase, lowercase, number and symbol; no spaces.');
+   if(validKey_(q.newPassword))throw new Error('Choose a different password.');
+   props.setProperty('API_ACCESS_KEY',q.newPassword);
+   props.deleteProperty('AD_TRUSTED_SESSIONS');
+   return {changed:true,token:issueToken_(props,[],now)};
+  }
+  return {};
+ }finally{lock.releaseLock();}
 }
 function doPost(e){
-  try{
-    if(!e||!e.postData||!e.postData.contents||e.postData.contents.length>2100000)return json_({ok:false,error:'Invalid request'});
-    var q=JSON.parse(e.postData.contents);
-    if(!q||typeof q!=='object'||Array.isArray(q))return json_({ok:false,error:'Invalid request'});
-    authenticate_(q);
-    if(q.action==='changePassword')return json_({ok:true,result:{changed:true}});
-    if(q.action==='load')return json_({ok:true,result:loadWorkspace_()});
-    if(q.action==='save')return json_({ok:true,result:saveWorkspace_(q.data,q.revision,'API administrator')});
-    return json_({ok:false,error:'Unknown action'});
-  }catch(err){return json_({ok:false,error:String(err.message||'Request failed').slice(0,250)});}
+ try{
+  if(!e||!e.postData||!e.postData.contents||e.postData.contents.length>2100000)return json_({ok:false,error:'Invalid request'});
+  var q=JSON.parse(e.postData.contents);
+  if(!q||typeof q!=='object'||Array.isArray(q))return json_({ok:false,error:'Invalid request'});
+  var auth=authenticate_(q);
+  if(['trustedLogin','logout','changePassword'].indexOf(q.action)>=0)return json_({ok:true,result:auth});
+  if(q.action==='load')return json_({ok:true,result:loadWorkspace_()});
+  if(q.action==='save')return json_({ok:true,result:saveWorkspace_(q.data,q.revision,'API administrator')});
+  return json_({ok:false,error:'Unknown action'});
+ }catch(err){return json_({ok:false,error:String(err.message||'Request failed').slice(0,250)});}
 }
 function read_(sh){
   var n=sh.getLastRow();
