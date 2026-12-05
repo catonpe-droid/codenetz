@@ -99,14 +99,14 @@ label{color:#41536a;font-weight:600;font-size:13px}th{background:#eef2f7;color:#
 .invoice .invoice-logo{display:block;max-width:105px;max-height:72px;width:auto;height:auto;object-fit:contain;background:#fff;padding:3px;border-radius:2px;flex-shrink:0}
 .invoice .invhead>div:last-child{flex-shrink:0}.invoice .invhead h1{margin-bottom:5px}
 @media print{.invoice .invoice-logo{max-width:30mm;max-height:19mm}.invoice .invoice-brand{gap:3mm}.invoice{padding:0;max-width:none}.invoice .scroll{overflow:visible}.invoice tr{break-inside:avoid}.invoice .invhead{break-inside:avoid}.invoice .grid{grid-template-columns:1.35fr 1fr}.invoice .totals{break-inside:avoid}}
-</style></head><body><aside><div class="brand">◈ AdDesk<small>MUKTARANG MULTIMEDIA</small></div><nav id="nav"></nav><p class="muted" style="padding:16px 10px;color:#9eb5d1">CodeNetz · Media operations</p></aside><main><header><div><div class="muted">जाहिरात व बिलिंग व्यवस्थापन / MUKTARANG MULTIMEDIA</div><h1 id="heading">डॅशबोर्ड</h1></div><div class="header-actions"><button class="light" id="sessionExit" hidden onclick="exitWorkspace()">बाहेर पडा</button><button id="newBookingTop" hidden onclick="go('New booking')">＋ नवीन बुकिंग</button></div></header><div class="notice" id="mode">प्रात्यक्षिक प्रणाली • फक्त काल्पनिक माहिती वापरा. प्रत्यक्ष कामासाठी खासगी डेटाबेस आवश्यक आहे.</div><div id="app"></div></main><div id="toast"></div><div id="savingOverlay" hidden><div class="panel">डेटाबेसमध्ये नोंद सेव्ह होत आहे...</div></div>
+dialog#connectDialog{border:1px solid #cfd9e4;border-radius:8px;padding:23px;width:min(430px,calc(100% - 28px));color:#243247;box-shadow:0 8px 40px #172b4033}dialog#connectDialog::backdrop{background:#172b4066}.connect-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}.connect-heading h2{margin:0}#connectDialog .muted{margin:10px 0}#connectDialog input{margin-bottom:10px}#mode{font-size:13px}body[data-mode="disconnected"] #mode{background:#fff8e9;border-color:#ebd9ba;color:#74592f}</style></head><body><aside><div class="brand">◈ AdDesk<small>MUKTARANG MULTIMEDIA</small></div><nav id="nav"></nav><p class="muted" style="padding:16px 10px;color:#9eb5d1">CodeNetz · Media operations</p></aside><main><header><div><div class="muted">जाहिरात व बिलिंग व्यवस्थापन / MUKTARANG MULTIMEDIA</div><h1 id="heading">डॅशबोर्ड</h1></div><div class="header-actions"><button class="light" id="demoTop" hidden onclick="enterDemo()">डेमो</button><button class="light" id="connectTop" onclick="openConnect()">डेटाबेस जोडा</button><button class="light" id="sessionExit" hidden onclick="exitWorkspace()">बाहेर पडा</button><button id="newBookingTop" hidden onclick="go('New booking')">＋ नवीन बुकिंग</button></div></header><div class="notice" id="mode">प्रात्यक्षिक प्रणाली • फक्त काल्पनिक माहिती वापरा. प्रत्यक्ष कामासाठी खासगी डेटाबेस आवश्यक आहे.</div><div id="app"></div></main><dialog id="connectDialog" aria-labelledby="connectTitle"><form onsubmit="event.preventDefault();connectLive()"><div class="connect-heading"><h2 id="connectTitle">डेटाबेस जोडणी</h2><button type="button" class="light" onclick="closeConnect()" aria-label="बंद करा">×</button></div><p class="muted">खासगी Google Sheets डेटाबेससाठी एकदाच या टॅबमध्ये प्रवेश किल्ली भरा.</p><label for="accessKey">प्रवेश किल्ली</label><input id="accessKey" type="password" required minlength="32" autocomplete="off" placeholder="गोपनीय किल्ली"><p class="muted">हा टॅब रिफ्रेश केल्यावर जोडणी आपोआप होईल. सामायिक संगणकावर काम पूर्ण झाल्यावर डिस्कनेक्ट करा.</p><button id="loginButton" type="submit">डेटाबेस जोडा</button><p id="loginMessage" role="status" class="muted"></p></form></dialog><div id="toast"></div><div id="savingOverlay" hidden><div class="panel">डेटाबेसमध्ये नोंद सेव्ह होत आहे...</div></div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), money=x=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'}).format(x||0), rnd=x=>Math.round((Number(x)||0)*100)/100, today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()), id=()=>crypto.randomUUID(), statuses=['Booking Confirmed','Artwork Pending','Artwork Approved','Scheduled','Published','Cancelled'];
 const catalog={'Diwali Special Issue':['Full Page Advertisement','Half Page Advertisement','Quarter Page Advertisement','Custom Size Advertisement'],'E-Paper':['Full Page Advertisement','Half Page Advertisement','Banner Advertisement','Sponsored Advertisement'],'Facebook Page':['Advertisement Post','Story Advertisement','Reel / Video Advertisement','Sponsored Content'],'Instagram':['Advertisement Post','Story Advertisement','Reel Advertisement','Sponsored Content'],'Website / Digital News Portal':['Homepage Banner','Article Advertisement','Sidebar Banner','Sponsored News / Article'],'Other Digital Media Platforms':['Custom Advertisement Type']};
 const blank=()=>({bookings:[],rates:Object.entries(catalog).flatMap(([p,ts])=>ts.map(t=>({id:id(),platform:p,type:t,size:'Standard',rate:0,unit:'Per Advertisement',from:'2026-01-01',active:true}))),seq:0,pseq:0,audit:[],settings:{bank:'',account:'',ifsc:'',upi:'',gstin:'',layout:'modern'}});
 const API_URL='https://script.google.com/macros/s/AKfycbx-0_pnwsNXaxen6swICkH77cK6q5h-mjXqOyDhtfPdhQC4F1aS4DAWuykBkfFwKxJP/exec';
-let db=blank(),listMode='all',page='Overview',editing=null,selected=null,filter='',period='',backend=false,rev=0,busy=false,apiKey='',workspaceMode='locked',confirmed='',saveFailed=false;
+let db=blank(),listMode='all',page='Overview',editing=null,selected=null,filter='',period='',backend=false,rev=0,busy=false,apiKey='',workspaceMode='disconnected',confirmed='',saveFailed=false;
 function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',3500)}
 async function api(action,extra={}){
  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),45000);
@@ -116,37 +116,45 @@ async function api(action,extra={}){
  if(!out.ok)throw Error(out.error||'API request failed');return out.result;
  }finally{clearTimeout(timer)}
 }
+const SESSION_KEY='addesk-tab-access-v1';
+function forgetKey(){try{sessionStorage.removeItem(SESSION_KEY)}catch(e){}}
+function recallKey(){try{return sessionStorage.getItem(SESSION_KEY)||''}catch(e){return ''}}
+function rememberKey(key){try{sessionStorage.setItem(SESSION_KEY,key)}catch(e){}}
+function closeConnect(){if(busy)return;let d=$('connectDialog');if(d.open)d.close();$('accessKey').value='';$('loginMessage').textContent=''}
+function openConnect(message=''){if(busy)return;if(workspaceMode==='demo'&&db.audit.length&&!confirm('प्रात्यक्षिक नोंदी प्रत्यक्ष डेटाबेसमध्ये जाणार नाहीत. पुढे जायचे?'))return;let d=$('connectDialog');$('accessKey').value='';$('loginMessage').textContent=message;if(!d.open)d.showModal()}
 function showLock(message=''){
- document.body.dataset.mode='locked';workspaceMode='locked';apiKey='';backend=false;busy=false;db=blank();confirmed='';saveFailed=false;rev=0;page='Overview';period='';filter='';editing=null;selected=null;listMode='all';
- $('nav').innerHTML='';$('heading').textContent='सुरक्षित प्रवेश';$('newBookingTop').hidden=true;$('sessionExit').hidden=true;$('mode').hidden=true;
- $('app').innerHTML='<div class="access-shell"><section class="panel access-form"><h2>प्रशासक प्रवेश</h2><p class="muted">सॉफ्टवेअर सुरू करण्यासाठी प्रवेश किल्ली भरा.</p><form onsubmit="event.preventDefault();connectLive()"><label for="accessKey">प्रवेश किल्ली</label><input id="accessKey" type="password" required minlength="32" autocomplete="off" placeholder="आपली गोपनीय किल्ली"><button id="loginButton" type="submit" style="width:100%;margin-top:16px">लॉगिन</button><p id="loginMessage" role="status" class="muted" style="margin-top:12px">'+E(message)+'</p></form><hr style="border:0;border-top:1px solid #e5e1da;margin:24px 0"><button class="light" style="width:100%" onclick="enterDemo()">फक्त डेमो पहा</button><p class="muted" style="margin-top:10px">डेमोमध्ये प्रत्यक्ष ग्राहकांची माहिती भरू नका. डेमो डेटा खासगी डेटाबेसमध्ये जात नाही.</p></section></div>';
+ forgetKey();apiKey='';backend=false;busy=false;db=blank();confirmed='';saveFailed=false;rev=0;page='Overview';period='';filter='';editing=null;selected=null;listMode='all';workspaceMode='disconnected';showWorkspace();if(message)toast(message);
 }
 function showWorkspace(){
  document.body.dataset.mode=workspaceMode;
- $('newBookingTop').hidden=false;$('sessionExit').hidden=false;$('mode').hidden=false;
- $('mode').textContent=backend?'सुरक्षित कार्यक्षेत्र • Google Sheets जोडलेले':'प्रात्यक्षिक • तात्पुरता डेटा; प्रत्यक्ष ग्राहकांची माहिती भरू नका.';
+ $('newBookingTop').hidden=false;$('sessionExit').hidden=workspaceMode==='disconnected';$('mode').hidden=false;$('connectTop').hidden=backend;
+ $('sessionExit').textContent=backend?'डेटाबेस डिस्कनेक्ट करा':'डेमो बंद करा';
+ $('mode').textContent=backend?'Google Sheets डेटाबेस जोडलेला आहे':workspaceMode==='demo'?'प्रात्यक्षिक • तात्पुरता डेटा; प्रत्यक्ष ग्राहकांची माहिती भरू नका.':'डेटाबेस जोडलेला नाही. खालील आकडे प्रत्यक्ष व्यवसायाचे नाहीत. नोंदी करण्यासाठी डेटाबेस जोडा.';
+ $('demoTop').hidden=workspaceMode!=='disconnected';
  page='Overview';busy=false;render();
 }
-async function connectLive(){
- if(busy)return;const field=$('accessKey');apiKey=field.value;field.value='';busy=true;$('loginButton').disabled=true;$('loginMessage').textContent='डेटाबेसशी जोडत आहे...';
- try{const x=await api('load');db=x.data?JSON.parse(x.data):blank();rev=x.revision;confirmed=JSON.stringify(db);backend=true;workspaceMode='live';showWorkspace();toast('डेटाबेस जोडला आहे')}
- catch(e){showLock('जोडणी झाली नाही: '+e.message)}
+async function connectLive(supplied=''){
+ if(busy)return;const field=$('accessKey'),key=supplied||field.value;if(key.length<32){$('loginMessage').textContent='किमान ३२ अक्षरांची प्रवेश किल्ली आवश्यक आहे.';return}
+ apiKey=key;field.value='';busy=true;$('loginButton').disabled=true;$('loginMessage').textContent='डेटाबेसशी जोडत आहे...';$('savingOverlay').hidden=false;
+ try{const x=await api('load');db=x.data?JSON.parse(x.data):blank();rev=x.revision;confirmed=JSON.stringify(db);backend=true;workspaceMode='live';rememberKey(key);showWorkspace();closeConnect();toast('डेटाबेस जोडला आहे')}
+ catch(e){forgetKey();apiKey='';busy=false;backend=false;$('loginMessage').textContent='जोडणी झाली नाही: '+e.message;if(supplied){showLock('डेटाबेस जोडणी पुन्हा करा.')}else{toast('डेटाबेस जोडणी अयशस्वी')}}
+ finally{busy=false;$('loginButton').disabled=false;$('savingOverlay').hidden=true}
 }
-function enterDemo(){if(busy)return;db=blank();workspaceMode='demo';backend=false;apiKey='';confirmed='';showWorkspace()}
+function enterDemo(){if(busy||backend)return;db=blank();workspaceMode='demo';backend=false;apiKey='';confirmed='';closeConnect();showWorkspace()}
 function exitWorkspace(){if(busy)return toast('सेव्ह प्रक्रिया चालू आहे.');if(workspaceMode==='demo'&&!confirm('डेमोमधील तात्पुरती माहिती हटेल. बाहेर पडायचे?'))return;showLock()}
 async function save(action){
- if(busy||workspaceMode==='locked'||saveFailed)return;
+ if(busy||workspaceMode==='disconnected'||saveFailed)return;
  db.audit.unshift({time:new Date().toISOString(),action});
  if(!backend){toast('डेमोमध्ये तात्पुरती नोंद झाली');return}
  busy=true;$('savingOverlay').hidden=false;
  try{const r=await api('save',{data:JSON.stringify(db),revision:rev});rev=r.revision;confirmed=JSON.stringify(db);toast('डेटाबेसमध्ये नोंद सुरक्षित झाली')}
- catch(e){saveFailed=true;db=JSON.parse(confirmed);alert('सेव्हची पुष्टी मिळाली नाही. बदल पुन्हा करण्यापूर्वी लॉगिन करून डेटाबेस तपासा. '+e.message)}
- finally{busy=false;$('savingOverlay').hidden=true;if(saveFailed)showLock('सेव्हची पुष्टी मिळाली नाही. पुन्हा प्रवेश करून बिल / पेमेंटची स्थिती तपासा.')}
+ catch(e){saveFailed=true;db=JSON.parse(confirmed);alert('सेव्हची पुष्टी मिळाली नाही. डेटाबेस पुन्हा जोडून बिल / पेमेंटची स्थिती तपासा. '+e.message)}
+ finally{busy=false;$('savingOverlay').hidden=true;if(saveFailed)showLock('सेव्हची पुष्टी मिळाली नाही. डेटाबेस पुन्हा जोडा.')}
 }
 function layoutOptions(v){return Object.entries({classic:"Classic Business",modern:"Modern Corporate",premium:"Premium Media"}).map(([k,n])=>'<option value="'+k+'" '+(k===v?'selected':'')+'>'+n+'</option>').join('')}
 function opt(a,v){return a.map(x=>'<option '+(x===v?'selected':'')+' value="'+E(x)+'">'+E(x)+'</option>').join('')}
 function total(b){let sub=rnd(b.items.reduce((s,i)=>s+rnd(i.qty*i.rate),0)),discount=Math.min(sub,Math.max(0,+b.discount||0)),tax=rnd((sub-discount)*(+b.tax||0)/100),all=rnd(sub-discount+tax),paid=rnd((b.payments||[]).reduce((s,p)=>s+p.amount,0));return {sub,discount,tax,all,paid,due:rnd(all-paid),status:paid>=all?'Paid':paid>0?'Partially Paid':'Unpaid'}}
-function go(p){listMode='all';if(busy)return toast('Save in progress');page=p;filter='';if(p==='New booking')editing=null;render()}
+function go(p){listMode='all';if(busy)return toast('सेव्ह प्रक्रिया चालू आहे.');if(workspaceMode==='disconnected'&&!['Overview','User guide'].includes(p)){openConnect();return}page=p;filter='';if(p==='New booking')editing=null;render()}
 const labels={"Overview":"डॅशबोर्ड","New booking":"नवीन जाहिरात बुकिंग","Bookings":"जाहिरात बुकिंग","Invoices":"बिले / Invoices","Payments":"पेमेंट नोंदी","Publication":"प्रसिद्धी व्यवस्थापन","Advertisers":"जाहिरातदार","Rate master":"जाहिरात दरपत्रक","Reports":"अहवाल","Settings":"सेटिंग्ज","Audit log":"बदलांचा इतिहास","User guide":"वापर मार्गदर्शिका","Invoice":"बिल पूर्वावलोकन","Receipt":"पावती पूर्वावलोकन"};const pages=['Overview','New booking','Bookings','Invoices','Payments','Publication','Advertisers','Rate master','Reports','Settings','Audit log','User guide'];
 function render(){ $('heading').textContent=labels[page]||page;$('nav').innerHTML=pages.map(p=>'<button class="'+(p===page?'active':'')+'" onclick="go(\''+p+'\')">'+E(labels[p]||p)+'</button>').join('');let f={Overview:dashboard,'New booking':booking,Bookings:listing,Invoices:listing,Payments:listing,Publication:publication,Advertisers:advertisers,'Rate master':rates,Reports:reports,Settings:settings,'Audit log':audit,'User guide':guide,Invoice:invoice,Receipt:receipt};(f[page]||dashboard)()}
 function table(headers,rows){return '<div class="scroll"><table><thead><tr>'+headers.map(h=>'<th>'+E(h)+'</th>').join('')+'</tr></thead><tbody>'+(rows.length?rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join(''):'<tr><td class="empty" colspan="'+headers.length+'">अद्याप नोंदी उपलब्ध नाहीत</td></tr>')+'</tbody></table></div>'}
@@ -173,7 +181,7 @@ function trend(){
  let mx=Math.max(1,...[...m.values()].flat()), names=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
  return '<div class="panel"><div class="chart-heading"><div><h2>मासिक बिलिंग आणि वसुली</h2><p class="muted">निवडलेल्या महिन्यापर्यंतचे मागील १२ महिने · बिलाच्या महिन्यानुसार</p></div><div class="legend"><span><i></i>बिलिंग</span><span><i></i>वसुली</span></div></div><div class="chart-scale">कमाल: '+money(mx===1&&[...m.values()].every(v=>v[0]===0)?0:mx)+'</div><div class="chart-wrap"><div class="columns">'+[...m].map(([k,v])=>'<div class="month" title="'+E(k+' | Billing '+money(v[0])+' | Received '+money(v[1]))+'"><div class="colbar" style="height:'+v[0]/mx*100+'%"></div><div class="colbar received" style="height:'+v[1]/mx*100+'%"></div><small>'+names[Number(k.slice(5))-1]+'</small></div>').join('')+'</div></div>'+([...m.values()].every(v=>v[0]===0)?'<p class="empty-state">अद्याप बिलिंग नोंदी नाहीत. नवीन बुकिंगपासून सुरुवात करा.</p>':'')+'</div>';
 }
-function kpi(j){if(busy)return;listMode=['all','all','received','outstanding'][j];page=j===0?'Bookings':j===2?'Payments':'Invoices';render()}
+function kpi(j){if(busy)return;if(workspaceMode==='disconnected'){openConnect();return;}listMode=['all','all','received','outstanding'][j];page=j===0?'Bookings':j===2?'Payments':'Invoices';render()}
 function invoiceTable(bs){return table(['बिल क्रमांक','जाहिरातदार','तारीख','एकूण','प्राप्त','थकबाकी','स्थिती','कृती'],bs.map(b=>{let t=total(b);return [E(b.no),E(b.name),E(b.date),money(t.all),money(t.paid),money(t.due),'<span class="pill">'+t.status+'</span>',btn('पहा','openInvoice(\''+b.id+'\')')+' '+btn('बदल करा','editBooking(\''+b.id+'\')')+' '+btn('पेमेंट','pay(\''+b.id+'\')')]}))}
 function listing(){ $('app').innerHTML='<div class="panel"><div class="toolbar"><input id="search" style="max-width:350px" placeholder="नाव, बिल क्रमांक किंवा तारीख शोधा..." value="'+E(filter)+'" oninput="filter=this.value;listRows()"><button onclick="go(\'New booking\')">नवीन बुकिंग</button></div><div id="listRows"></div></div>';listRows()}
 function listRows(){let bs=db.bookings.filter(b=>(!period||b.date.slice(0,7)===period)&&(listMode!=='received'||total(b).paid>0)&&(listMode!=='outstanding'||total(b).due>0)&&[b.name,b.no,b.date,b.bookingNo].join(' ').toLowerCase().includes(filter.toLowerCase()));$('listRows').innerHTML=invoiceTable(bs.slice().reverse())}
@@ -233,5 +241,6 @@ function removeLogo(){logoReadId++;logoLoading=false;pendingLogo='';if($('logoFi
 function saveSettings(){if(busy||logoLoading)return;for(let k of ['bank','account','ifsc','upi','gstin','layout'])db.settings[k]=$(k).value.trim();db.settings.logo=safeLogo(pendingLogo);save('Company settings updated (including logo)')}
 function audit(){$('app').innerHTML='<div class="panel"><h2>कामकाजाचा इतिहास</h2>'+table(['वेळ','कृती'],db.audit.map(x=>[E(x.time),E(x.action)]))+'</div>'}
 function guide(){$('app').innerHTML='<div class="panel"><h2>सॉफ्टवेअर वापरण्याची पद्धत</h2><p>१. सेटिंग्जमध्ये कंपनीचा लोगो आणि खात्री केलेली बँक व GST माहिती भरा.</p><p>२. दरपत्रकात जाहिरातींचे दर निश्चित करा. दराच्या एककानुसार संख्या किंवा दिवस भरा.</p><p>३. नवीन बुकिंगमध्ये जाहिरातदार व मोहिमेची माहिती भरा. प्रत्येक माध्यमासाठी स्वतंत्र ओळ जोडा.</p><p>४. बुकिंग सेव्ह करा. तीनपैकी बिलाचा डिझाइन निवडा. PDF सेव्ह करून ग्राहकाला पाठवा.</p><p>५. प्रत्येक पेमेंटची नोंद करून पावती द्या.</p><p>६. प्रसिद्धी तारीख व पुराव्याची लिंक अपडेट करा. अहवाल आणि बॅकअप डाउनलोड करा.</p><p class="notice">प्रत्यक्ष कामासाठी सुरक्षित प्रवेश वापरा. डेमोमध्ये ग्राहकांची माहिती भरू नका.</p></div>'}
-showLock();
+const restoredKey=recallKey();showWorkspace();if(restoredKey)connectLive(restoredKey);
+$('connectDialog').addEventListener('cancel',e=>{if(busy)e.preventDefault();else{$('accessKey').value='';$('loginMessage').textContent=''}});
 </script></body></html>
