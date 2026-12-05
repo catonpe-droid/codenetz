@@ -1,9 +1,9 @@
 /**
- * Muktarang AdDesk private Apps Script backend.
- * Deploy as web app, execute as owner, access only your Workspace domain
- * (or only yourself for a personal Google account). Never deploy anonymously.
- * Script properties: SPREADSHEET_ID, ALLOWED_EMAILS (comma separated).
- * Add index.html from this repository as an Apps Script HTML file named Index.
+ * AdDesk API v2. Frontend runs on CodeNetz; this script stores data only.
+ * Keep SPREADSHEET_ID unchanged. Set API_ACCESS_KEY to a random secret
+ * of at least 32 characters in Script Properties. Never commit it.
+ * Deploy web app as owner with access Anyone; API authenticates every POST.
+ * No data is exposed by GET. Keep the spreadsheet private.
  */
 function authorize_() {
   var email=String(Session.getActiveUser().getEmail()||'').toLowerCase().trim();
@@ -18,15 +18,34 @@ function sheet_(){
   if(!sh){sh=ss.insertSheet('Workspace');sh.appendRow(['Revision','Saved at','Saved by','JSON chunk']);}
   return sh;
 }
-function doGet(){authorize_();return HtmlService.createHtmlOutputFromFile('Index').setTitle('Muktarang AdDesk').addMetaTag('viewport','width=device-width, initial-scale=1');}
+function doGet(){return json_({ok:true,service:'Muktarang AdDesk API',version:2});}
+function json_(value){return ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON);}
+function validKey_(candidate){
+  var secret=PropertiesService.getScriptProperties().getProperty('API_ACCESS_KEY')||'';
+  if(secret.length<32||typeof candidate!=='string'||candidate.length>512)return false;
+  var a=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,secret,Utilities.Charset.UTF_8);
+  var b=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,candidate,Utilities.Charset.UTF_8);
+  var diff=0;for(var i=0;i<a.length;i++)diff|=a[i]^b[i];return diff===0;
+}
+function doPost(e){
+  try{
+    if(!e||!e.postData||!e.postData.contents||e.postData.contents.length>2100000)return json_({ok:false,error:'Invalid request'});
+    var q=JSON.parse(e.postData.contents);
+    if(!q||!validKey_(q.key))return json_({ok:false,error:'Access denied'});
+    if(q.action==='load')return json_({ok:true,result:loadWorkspace_()});
+    if(q.action==='save')return json_({ok:true,result:saveWorkspace_(q.data,q.revision,'API administrator')});
+    return json_({ok:false,error:'Unknown action'});
+  }catch(err){return json_({ok:false,error:String(err.message||'Request failed').slice(0,250)});}
+}
 function read_(sh){
   var n=sh.getLastRow();
   if(n<2)return {revision:0,data:null};
   var rows=sh.getRange(2,1,n-1,4).getValues(), rev=Number(rows[rows.length-1][0]), data=rows.filter(function(r){return Number(r[0])===rev;}).map(function(r){return String(r[3]).slice(1);}).join('');
   return {revision:rev,data:data};
 }
-function loadWorkspace(){
-  authorize_();var lock=LockService.getScriptLock();lock.waitLock(10000);
+function loadWorkspace(){authorize_();return loadWorkspace_();}
+function loadWorkspace_(){
+  var lock=LockService.getScriptLock();lock.waitLock(10000);
   try{return read_(sheet_());}finally{lock.releaseLock();}
 }
 function validate_(d){
@@ -43,8 +62,8 @@ function validate_(d){
     if(paid>due)throw new Error('Payment exceeds invoice amount.');
   });
 }
-function saveWorkspace(raw,expectedRevision){
-  var email=authorize_();
+function saveWorkspace(raw,expectedRevision){return saveWorkspace_(raw,expectedRevision,authorize_());}
+function saveWorkspace_(raw,expectedRevision,email){
   if(typeof raw!=='string'||raw.length>2000000)throw new Error('Workspace exceeds 2 MB; migration required.');
   var d=JSON.parse(raw);validate_(d);
   var lock=LockService.getScriptLock();lock.waitLock(15000);
