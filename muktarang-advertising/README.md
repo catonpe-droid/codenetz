@@ -1,16 +1,17 @@
-# Muktarang AdDesk
-Responsive browser demo: index.html. Public GitHub Pages is for fictitious data only. No customer records, credentials or bank details are committed.
+# Muktarang AdDesk — CodeNetz UI + Google Sheets API
 
-## Private deployment (Google Apps Script)
-1. Create a private Google Sheet. Copy its ID from its URL.
-2. Extensions > Apps Script. Paste Code.gs into the script editor and create an HTML file named Index. Paste the complete index.html into Index.
-3. Project Settings > Script properties: SPREADSHEET_ID and ALLOWED_EMAILS (comma-separated authorized Google accounts).
-4. Deploy > New deployment > Web app. Execute as owner; restrict access to your own account or your organization's Google Workspace domain. Never enable anonymous access. If active-user email is unavailable, authorization denies access; configure a supported identity deployment.
-5. Open the private deployment URL, authorize required access, and test as an authorized and unauthorized user. Keep the Sheet private. The server saves serialized workspace snapshots with a revision check and locking; version history remains in Workspace. Set up separate scheduled Sheet backups before launch.
-6. Set verified payment information in Settings, and configure advertisement rates. No bank or tax details have been assumed.
+## Live UI
+https://codenetz.cc.cd/muktarang-advertising/
 
-## Features
-Dashboard with period filters, multi-platform bookings, editable rate master, invoices, three print layouts, partial payments, receipts, publication tracker, advertiser directory, CSV report, audit history and JSON export. Browser print dialog saves PDF. WhatsApp and mail compose a message; attach the generated PDF manually.
+The frontend is hosted in GitHub/Codenetz. Google Apps Script is a JSON-only API; do not copy Index.html into Apps Script for this architecture.
 
-## Limitations / production checklist
-This is a first functional prototype, not a certified billing system. No direct binary artwork upload (private Drive links only), UPI QR generation, native XLSX, automatic email PDF delivery, or differentiated role permissions. The backend is a bounded snapshot store (2 MB workspace, revision conflict rejection) with authenticated allowlist access, not a relational database. Audit timestamps/actions in the UI are client supplied; server snapshots include author and timestamp. Invoice calculations and immutable payments are server checked, but full financial/legal review, UI end-to-end tests, access tests, backup restore tests and reference invoice comparison are still required. Existing invoice, bank information, UPI and applicable GST were not supplied. Demo has local browser persistence only. Do not enter real records until private deployment is validated.
+## One-time API deployment
+1. In the existing Apps Script project, replace Code.gs with backend/Code.gs from this repository.
+2. In Project Settings > Script properties retain the existing SPREADSHEET_ID. Add API_ACCESS_KEY: a unique randomly generated secret of at least 32 characters (prefer 32 random bytes encoded as hex). Generate it in a password manager and keep it private. Never commit, email, or paste it into chat.
+3. Deploy > Manage deployments > Edit (pencil) > New version. Execute as Me (owner). Who has access: Anyone (including unauthenticated requests). This is necessary for cross-origin requests from the static UI. Every data operation requires the secret in the HTTPS POST body. GET returns service/version only. Do not share the underlying Google Sheet.
+4. Deploy using the existing deployment so its /exec URL stays unchanged. If the URL changes, update API_URL in index.html.
+5. Open the CodeNetz UI, enter the API access key. It stays in memory until logout/reload, not in localStorage or the URL. Use a private computer and keep the key secret. To revoke access, rotate API_ACCESS_KEY.
+6. Verify GET returns JSON with version 2 and that an unauthenticated POST returns Access denied. Test an authorized login, a synthetic booking, payment, reload, and revision conflict. Cross-origin browser requests must be verified with the actual deployment before using real records.
+
+## Data and limitations
+Existing Workspace sheet, revisions and invoice/payment identifiers are preserved by the backend. No schema migration is required if the original backend was used. Demo uses temporary browser memory and does not sync. The API currently uses a single shared administrator key, not per-user roles. Server validates invoice totals, protects existing receipt records, checks revision and locks writes. This remains a bounded snapshot store (2 MB workspace, not a relational database). Set up private scheduled backups and verify restore before launch. Artwork/proof links only; no direct binary uploads. PDF via browser print, CSV export, three invoice layouts, manual attachment sharing. Tax and payment details require verification. Browser CORS and live deployment have not been validated. No real customer data is committed.
