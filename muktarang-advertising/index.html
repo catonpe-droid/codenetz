@@ -112,7 +112,7 @@ async function api(action,extra={}){
  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),45000);
  try{const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action,key:apiKey,...extra}),redirect:'follow',credentials:'omit',cache:'no-store',signal:controller.signal});
  if(!res.ok)throw Error('HTTP '+res.status);
- const raw=await res.text();let out;try{out=JSON.parse(raw)}catch(e){throw Error('API response not received. Check the Apps Script deployment.')}
+ const raw=await res.text();let out;try{out=JSON.parse(raw)}catch(e){throw Error('सर्व्हरकडून योग्य प्रतिसाद मिळाला नाही. कृपया प्रशासकाशी संपर्क साधा.')}
  if(!out.ok)throw Error(out.error||'API request failed');return out.result;
  }finally{clearTimeout(timer)}
 }
@@ -129,7 +129,7 @@ function showWorkspace(){
  document.body.dataset.mode=workspaceMode;
  $('newBookingTop').hidden=false;$('sessionExit').hidden=!backend&&workspaceMode!=='demo';$('mode').hidden=false;$('connectTop').hidden=true;
  $('sessionExit').textContent=backend?'सुरक्षितपणे बाहेर पडा':'डेमो बंद करा';
- $('mode').textContent=backend?'Google Sheets डेटाबेस जोडलेला आहे':workspaceMode==='demo'?'प्रात्यक्षिक • तात्पुरता डेटा; प्रत्यक्ष ग्राहकांची माहिती भरू नका.':'डेटाबेस जोडणी सुरू आहे. प्रत्यक्ष आकडेवारी जोडणीनंतर दिसेल.';
+ $('mode').textContent=backend?'सॉफ्टवेअर ऑनलाइन आहे • सर्व नोंदी उपलब्ध':workspaceMode==='demo'?'प्रात्यक्षिक • तात्पुरता डेटा; प्रत्यक्ष ग्राहकांची माहिती भरू नका.':'डेटाबेस जोडणी सुरू आहे. प्रत्यक्ष आकडेवारी जोडणीनंतर दिसेल.';
  $('demoTop').hidden=true;
  page='Overview';busy=false;render();
 }
