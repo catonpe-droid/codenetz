@@ -195,7 +195,66 @@ dialog#connectDialog::backdrop{background:#edf3fb}
 .invoice.minimal{--inv-accent:#252525;color:#252525}.invoice.minimal .invhead{border:0;border-bottom:1px solid #252525;padding-bottom:12px;margin-bottom:13px}.invoice.minimal .invhead h1{font-size:23px;font-weight:600}.invoice.minimal .address{font-size:12px}.invoice.minimal .grid{gap:10px;margin:12px 0}.invoice.minimal th{background:#fff;color:#222;border-top:2px solid #222;border-bottom:2px solid #222}.invoice.minimal td{padding:8px 7px;border-color:#ddd}.invoice.minimal .totals div{padding:5px}.invoice.minimal .totals div:last-child{border-top:2px solid #222;border-bottom:2px solid #222}.invoice.minimal .section{margin:13px 0}
 .invoice.azure h2,.invoice.editorial h2,.invoice.minimal h2{color:inherit}
 @media print{#connectDialog{display:none!important}.invoice.azure,.invoice.editorial{padding-top:5mm}.invoice.editorial .invhead{display:grid}.invoice .grid{grid-template-columns:1.35fr 1fr}.invoice th,.invoice td{font-size:11px}.invoice .scroll{border-radius:0}}
-</style></head><body><aside><div class="brand"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 18h18M6 15V9m6 6V4m6 11v-4"/></svg></span><span>AdDesk<small>MUKTARANG MULTIMEDIA</small></span></div><nav id="nav"></nav><p class="muted side-footer">Muktarang Multimedia<br>AdDesk · Business Suite</p></aside><main><header><div><div class="muted">जाहिरात व बिलिंग व्यवस्थापन / MUKTARANG MULTIMEDIA</div><h1 id="heading">डॅशबोर्ड</h1></div><div class="header-actions"><button class="light" id="demoTop" hidden onclick="enterDemo()">डेमो</button><button class="light" id="connectTop" onclick="openConnect()">डेटाबेस जोडा</button><button class="light" id="sessionExit" hidden onclick="exitWorkspace()">बाहेर पडा</button><button id="newBookingTop" hidden onclick="go('New booking')">＋ नवीन बुकिंग</button></div></header><div class="notice" id="mode">प्रात्यक्षिक प्रणाली • फक्त काल्पनिक माहिती वापरा. प्रत्यक्ष कामासाठी खासगी डेटाबेस आवश्यक आहे.</div><div id="app"></div></main><dialog id="connectDialog" aria-labelledby="connectTitle"><div class="signin-shell"><section class="signin-brand"><div class="signin-emblem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 18h18M6 15V9m6 6V4m6 11v-4"/></svg></div><h1>AdDesk</h1><div class="signin-company">MUKTARANG MULTIMEDIA</div><div class="signin-rule"></div><h2>जाहिरात व बिलिंग व्यवस्थापन</h2><p>बुकिंग, बिलिंग, पेमेंट आणि अहवाल</p><div class="signin-footer">Muktarang Multimedia · Business Suite</div></section><section class="signin-form"><div class="signin-welcome">स्वागत आहे</div><h2 id="connectTitle">लॉगिन करा</h2><p class="muted">आपले कार्यक्षेत्र उघडण्यासाठी पासवर्ड भरा.</p><form onsubmit="event.preventDefault();connectLive()"><label for="accessKey">पासवर्ड</label><div class="password-wrap"><input id="accessKey" type="password" required minlength="8" autocomplete="current-password" placeholder="तुमचा पासवर्ड" autofocus><button id="passwordToggle" type="button" class="light" onclick="toggleLoginPassword()" aria-label="पासवर्ड दाखवा" aria-pressed="false">दाखवा</button></div><label class="remember-row"><input id="rememberPC" type="checkbox"><span><b>Remember this PC</b><small>या संगणकावर सात दिवस लॉगिन लक्षात ठेवा.</small></span></label><button id="loginButton" type="submit">लॉगिन करा <span aria-hidden="true">→</span></button><p id="loginMessage" role="status" class="muted"></p></form><p class="signin-note">हा पर्याय फक्त स्वतःच्या विश्वासू संगणकावर वापरा.</p></section></div></dialog><div id="toast"></div><div id="savingOverlay" hidden><div class="panel">डेटाबेसमध्ये नोंद सेव्ह होत आहे...</div></div>
+
+/* Responsive workspace: viewport-safe columns and touch navigation. */
+.mobile-menu-toggle{display:none}
+@media screen{
+html{max-width:100%;overflow-x:hidden}body{max-width:100%;overflow-x:hidden}
+main,#app,.panel,.exec-grid>*,.formgrid>*,.item>*,.grid>*{min-width:0}
+main{width:calc(100% - var(--side))}
+#app{width:100%;max-width:100%}
+header>div:first-child{min-width:0}header h1{overflow-wrap:anywhere}
+.scroll,.chart-wrap{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.scroll table{min-width:100%}.chart-wrap{min-width:0}.columns{max-width:none}
+.formgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+input:not([type=checkbox]),select,textarea{max-width:100%;min-width:0}
+.item{grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) minmax(0,.75fr) minmax(0,.55fr) minmax(0,.7fr) minmax(0,1fr) auto}
+.invoice{width:100%;min-width:0;overflow-wrap:anywhere}
+.invoice .invhead>div,.invoice .invoice-brand>div{min-width:0}
+.invoice .scroll table{min-width:480px}
+.invoice .scroll th,.invoice .scroll td{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:1250px){.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.item{grid-template-columns:repeat(3,minmax(0,1fr));background:#f8faff;border:1px solid #e2e8f1;border-radius:8px;padding:12px;margin:10px 0}.item>button{justify-self:start}.exec-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){
+main{margin:0;width:100%;max-width:100%}
+aside{width:100%;max-width:100%;position:sticky;top:0}
+.brand{min-width:0;padding-right:70px}
+.mobile-menu-toggle{display:flex;align-items:center;justify-content:center;position:absolute;top:11px;right:12px;width:40px;height:38px;padding:0;border-radius:7px;background:#ffffff19;color:white;border:1px solid #ffffff30;font-size:22px;line-height:1}
+aside nav{display:none;max-height:calc(100dvh - 65px);overflow-y:auto;overflow-x:hidden;padding:8px 12px 12px;background:#142747}
+aside.mobile-nav-open nav{display:block}
+aside nav .nav-group{display:block}aside nav button{width:100%;white-space:normal;text-align:left;padding:10px 12px;min-height:42px}
+.header-actions{justify-content:flex-end}
+.exec-grid{grid-template-columns:minmax(0,1fr)}
+.cards.executive{grid-template-columns:repeat(2,minmax(0,1fr))}
+.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.item{grid-template-columns:repeat(2,minmax(0,1fr))}
+.invoice .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){
+main{padding:12px 10px 25px}
+header{flex-direction:column;align-items:stretch;gap:9px}
+.header-actions{justify-content:flex-start}.header-actions button{min-height:42px}
+header h1{font-size:25px}
+.formgrid{grid-template-columns:minmax(0,1fr)}
+.item{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.item>div:nth-child(1),.item>div:nth-child(2),.item>div:nth-child(6){grid-column:1/-1}
+#bookForm button[type=submit]{width:100%;min-height:44px}
+input:not([type=checkbox]),select,textarea{font-size:16px;min-height:42px}
+.toolbar{align-items:stretch}.toolbar input,.toolbar select{width:100%!important;max-width:100%}
+.toolbar button{min-height:40px}
+.exec-filter{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px}.exec-filter input{width:100%;min-width:0}
+.cards.executive{gap:9px}.executive .card{min-height:120px;padding:11px 10px}
+.executive .card strong{font-size:clamp(18px,5vw,26px);letter-spacing:-.4px;overflow-wrap:anywhere}
+.kpi-top{font-size:12px;gap:3px}.kpi-icon,.executive .card:nth-child(n) .kpi-icon{width:24px;height:24px;font-size:14px;flex-shrink:0}
+.kpi-foot{font-size:10px;gap:3px}.kpi-foot span:last-child{white-space:nowrap}
+.platform-row{grid-template-columns:minmax(0,1fr) auto;gap:5px}.platform-row .track{grid-row:2;grid-column:1/-1}.platform-row b{grid-column:2;grid-row:1}
+.chart-wrap .columns{min-width:420px}
+.invoice{padding:12px}.invoice .invhead{flex-direction:column;gap:10px}.invoice .invhead>div:last-child{text-align:left!important;min-width:0}.invoice .invoice-brand{gap:8px}.invoice .invoice-logo{max-width:70px;max-height:52px}.invoice .invhead h1{font-size:19px}.invoice .grid{grid-template-columns:minmax(0,1fr)}.invoice.editorial .invhead>div:last-child{flex-wrap:wrap}.invoice .totals{max-width:100%}
+}
+@media(max-width:350px){.cards.executive{grid-template-columns:minmax(0,1fr)}.item{grid-template-columns:minmax(0,1fr)}.exec-filter{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+}
+@media print{.mobile-menu-toggle{display:none!important}}
+</style></head><body><aside><div class="brand"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 18h18M6 15V9m6 6V4m6 11v-4"/></svg></span><span>AdDesk<small>MUKTARANG MULTIMEDIA</small></span></div><button class="mobile-menu-toggle" id="mobileMenuToggle" type="button" aria-label="मेनू उघडा" aria-controls="nav" aria-expanded="false" onclick="toggleMobileMenu()">☰</button><nav id="nav"></nav><p class="muted side-footer">Muktarang Multimedia<br>AdDesk · Business Suite</p></aside><main><header><div><div class="muted">जाहिरात व बिलिंग व्यवस्थापन / MUKTARANG MULTIMEDIA</div><h1 id="heading">डॅशबोर्ड</h1></div><div class="header-actions"><button class="light" id="demoTop" hidden onclick="enterDemo()">डेमो</button><button class="light" id="connectTop" onclick="openConnect()">डेटाबेस जोडा</button><button class="light" id="sessionExit" hidden onclick="exitWorkspace()">बाहेर पडा</button><button id="newBookingTop" hidden onclick="go('New booking')">＋ नवीन बुकिंग</button></div></header><div class="notice" id="mode">प्रात्यक्षिक प्रणाली • फक्त काल्पनिक माहिती वापरा. प्रत्यक्ष कामासाठी खासगी डेटाबेस आवश्यक आहे.</div><div id="app"></div></main><dialog id="connectDialog" aria-labelledby="connectTitle"><div class="signin-shell"><section class="signin-brand"><div class="signin-emblem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 18h18M6 15V9m6 6V4m6 11v-4"/></svg></div><h1>AdDesk</h1><div class="signin-company">MUKTARANG MULTIMEDIA</div><div class="signin-rule"></div><h2>जाहिरात व बिलिंग व्यवस्थापन</h2><p>बुकिंग, बिलिंग, पेमेंट आणि अहवाल</p><div class="signin-footer">Muktarang Multimedia · Business Suite</div></section><section class="signin-form"><div class="signin-welcome">स्वागत आहे</div><h2 id="connectTitle">लॉगिन करा</h2><p class="muted">आपले कार्यक्षेत्र उघडण्यासाठी पासवर्ड भरा.</p><form onsubmit="event.preventDefault();connectLive()"><label for="accessKey">पासवर्ड</label><div class="password-wrap"><input id="accessKey" type="password" required minlength="8" autocomplete="current-password" placeholder="तुमचा पासवर्ड" autofocus><button id="passwordToggle" type="button" class="light" onclick="toggleLoginPassword()" aria-label="पासवर्ड दाखवा" aria-pressed="false">दाखवा</button></div><label class="remember-row"><input id="rememberPC" type="checkbox"><span><b>Remember this PC</b><small>या संगणकावर सात दिवस लॉगिन लक्षात ठेवा.</small></span></label><button id="loginButton" type="submit">लॉगिन करा <span aria-hidden="true">→</span></button><p id="loginMessage" role="status" class="muted"></p></form><p class="signin-note">हा पर्याय फक्त स्वतःच्या विश्वासू संगणकावर वापरा.</p></section></div></dialog><div id="toast"></div><div id="savingOverlay" hidden><div class="panel">डेटाबेसमध्ये नोंद सेव्ह होत आहे...</div></div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), money=x=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'}).format(x||0), rnd=x=>Math.round((Number(x)||0)*100)/100, today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()), id=()=>crypto.randomUUID(), statuses=['Booking Confirmed','Artwork Pending','Artwork Approved','Scheduled','Published','Cancelled'];
@@ -271,7 +330,8 @@ const labels={"Overview":"डॅशबोर्ड","New booking":"नवीन 
 const navPaths={'Overview':'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','New booking':'M12 5v14 M5 12h14','Bookings':'M6 3h12v18H6z M9 8h6 M9 12h6 M9 16h4','Invoices':'M5 3h14v18l-3-2-4 2-4-2-3 2z M9 8h6 M9 12h6','Payments':'M3 6h18v13H3z M3 10h18 M7 15h4','Publication':'M4 11l13-6v14L4 14z M7 15l2 5','Advertisers':'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21v-2a8 8 0 0 1 16 0v2','Rate master':'M4 5h16 M4 12h16 M4 19h16 M8 3v4 M16 10v4 M9 17v4','Reports':'M3 20h18 M6 17V9 M12 17V4 M18 17v-5','Settings':'M12 3v3 M12 18v3 M3 12h3 M18 12h3 M5.6 5.6l2 2 M16.4 16.4l2 2 M5.6 18.4l2-2 M16.4 7.6l2-2 M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z','Audit log':'M3 12a9 9 0 1 0 3-7 M3 4v6h6 M12 7v5l3 2','User guide':'M4 4h7v16H4z M13 4h7v16h-7z'};
 function navIcon(p){return '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(navPaths[p]||navPaths.Overview)+'"/></svg>'}
 function navMarkup(){const groups=[['मुख्य विभाग',['Overview','New booking','Bookings','Invoices','Payments']],['व्यवस्थापन',['Publication','Advertisers','Rate master','Reports']],['प्रशासन',['Settings','Audit log','User guide']]];return groups.map(([title,ps])=>'<div class="nav-group">'+title+'</div>'+ps.map(p=>'<button class="'+(p===page||page==='Invoice'&&p==='Invoices'||page==='Receipt'&&p==='Payments'?'active':'')+'" onclick="go(\''+p+'\')">'+navIcon(p)+'<span>'+E(labels[p]||p)+'</span></button>').join('')).join('')}
-function render(){ $('heading').textContent=labels[page]||page;$('nav').innerHTML=navMarkup();let f={Overview:dashboard,'New booking':booking,Bookings:listing,Invoices:listing,Payments:listing,Publication:publication,Advertisers:advertisers,'Rate master':rates,Reports:reports,Settings:settings,'Audit log':audit,'User guide':guide,Invoice:invoice,Receipt:receipt};(f[page]||dashboard)()}
+function toggleMobileMenu(force){const side=document.querySelector('aside'),button=$('mobileMenuToggle');if(!side||!button)return;const open=typeof force==='boolean'?force:!side.classList.contains('mobile-nav-open');side.classList.toggle('mobile-nav-open',open);button.setAttribute('aria-expanded',String(open));button.setAttribute('aria-label',open?'मेनू बंद करा':'मेनू उघडा');button.textContent=open?'×':'☰'}
+function render(){toggleMobileMenu(false); $('heading').textContent=labels[page]||page;$('nav').innerHTML=navMarkup();let f={Overview:dashboard,'New booking':booking,Bookings:listing,Invoices:listing,Payments:listing,Publication:publication,Advertisers:advertisers,'Rate master':rates,Reports:reports,Settings:settings,'Audit log':audit,'User guide':guide,Invoice:invoice,Receipt:receipt};(f[page]||dashboard)()}
 function table(headers,rows){return '<div class="scroll"><table><thead><tr>'+headers.map(h=>'<th>'+E(h)+'</th>').join('')+'</tr></thead><tbody>'+(rows.length?rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join(''):'<tr><td class="empty" colspan="'+headers.length+'">अद्याप नोंदी उपलब्ध नाहीत</td></tr>')+'</tbody></table></div>'}
 function btn(label,code){return '<button type="button" class="light" onclick="'+code+'">'+E(label)+'</button>'}
 function dashData(){return db.bookings.filter(b=>!period||b.date.slice(0,7)===period)}
