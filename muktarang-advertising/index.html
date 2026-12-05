@@ -99,7 +99,7 @@ label{color:#41536a;font-weight:600;font-size:13px}th{background:#eef2f7;color:#
 .invoice .invoice-logo{display:block;max-width:105px;max-height:72px;width:auto;height:auto;object-fit:contain;background:#fff;padding:3px;border-radius:2px;flex-shrink:0}
 .invoice .invhead>div:last-child{flex-shrink:0}.invoice .invhead h1{margin-bottom:5px}
 @media print{.invoice .invoice-logo{max-width:30mm;max-height:19mm}.invoice .invoice-brand{gap:3mm}.invoice{padding:0;max-width:none}.invoice .scroll{overflow:visible}.invoice tr{break-inside:avoid}.invoice .invhead{break-inside:avoid}.invoice .grid{grid-template-columns:1.35fr 1fr}.invoice .totals{break-inside:avoid}}
-dialog#connectDialog{border:1px solid #cfd9e4;border-radius:8px;padding:23px;width:min(430px,calc(100% - 28px));color:#243247;box-shadow:0 8px 40px #172b4033}dialog#connectDialog::backdrop{background:#172b4066}.connect-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}.connect-heading h2{margin:0}#connectDialog .muted{margin:10px 0}#connectDialog input{margin-bottom:10px}#mode{font-size:13px}body[data-mode="disconnected"] #mode{background:#fff8e9;border-color:#ebd9ba;color:#74592f}
+.connect-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}.connect-heading h2{margin:0}#connectDialog .muted{margin:10px 0}#connectDialog input{margin-bottom:10px}#mode{font-size:13px}body[data-mode="disconnected"] #mode{background:#fff8e9;border-color:#ebd9ba;color:#74592f}
 /* AdDesk BI workspace — screen-only; invoice print styles remain independent. */
 @media screen {
 :root{--ink:#182b49;--muted:#6b7c96;--line:#e2e8f1;--accent:#2267d2;--paper:#eef3f9;--nav:#142747;--side:238px}
@@ -155,7 +155,7 @@ label{font-size:14px;color:#425e82}.formgrid{gap:15px 17px}.item{gap:10px;paddin
 th{background:#edf3fc;color:#456183;font-size:12px;text-transform:none;border-color:#dce6f4}td{padding:11px 10px;border-color:#e6edf5;font-size:14px}tbody tr:nth-child(even){background:#fbfcff}tbody tr:hover{background:#f0f6ff}
 .scroll{border-radius:7px}.toolbar{gap:8px}.logo-box{background:#f6f9fe;border-color:#dce6f2;border-radius:8px}
 .invoice{box-shadow:0 4px 20px #223b6112}.invoice th,.invoice td{font-size:12px}.invoice h2{color:inherit}.invoice .modern th{background:#e4eef8}
-#connectDialog{border:1px solid #d5e1f0;border-radius:13px;box-shadow:0 18px 60px #14274740;padding:25px}#connectDialog::backdrop{background:#14274780}
+
 @media(max-width:1250px){:root{--side:210px}main{padding:19px 18px 36px}.cards.executive{grid-template-columns:repeat(2,minmax(0,1fr))}.executive .card strong{font-size:30px}}
 @media(max-width:900px){aside{position:sticky;inset:auto;top:0;width:100%;height:auto;display:block;overflow:visible}.brand{padding:12px 15px;font-size:20px}.brand .brand-mark{width:30px;height:30px}.brand .brand-mark svg{width:18px;height:18px}aside .side-footer{display:none!important}nav{display:flex;align-items:center;padding:4px 8px;gap:4px;overflow-x:auto}nav .nav-group{display:none}nav button{width:auto;flex-shrink:0;white-space:nowrap;padding:8px 11px;margin:0;border-radius:6px;gap:6px}nav button .nav-icon{width:16px;height:16px}main{margin:0;padding:16px 14px 30px}header h1{font-size:27px}.exec-grid{grid-template-columns:1fr}.cards.executive{gap:10px}}
 @media(max-width:540px){main{padding:12px 10px 25px}header{align-items:flex-start}header h1{font-size:24px}header .muted{font-size:10px}.header-actions button{font-size:12px;padding:7px 9px}.exec-hero{padding:12px;align-items:flex-start;flex-direction:column}.exec-filter{width:100%}.exec-filter input{min-width:120px}.executive .card{min-height:128px;padding:12px}.executive .card strong{font-size:23px;letter-spacing:-.6px}.kpi-top{font-size:13px}.kpi-icon,.executive .card:nth-child(n) .kpi-icon{width:27px;height:27px;font-size:16px}.kpi-foot{font-size:11px}.panel{padding:14px}.platform-row{gap:6px}.platform-row b{font-size:11px}}
@@ -165,26 +165,27 @@ th{background:#edf3fc;color:#456183;font-size:12px;text-transform:none;border-co
 @media screen{
 body[data-mode="disconnected"]{background:#edf3fb}
 body[data-mode="disconnected"]>aside,body[data-mode="disconnected"]>main{visibility:hidden}
-#connectDialog{padding:0;border:0;border-radius:18px;width:min(900px,calc(100vw - 32px));max-width:900px;max-height:calc(100dvh - 32px);color:#203a5e;background:white;box-shadow:0 18px 65px #17365d25;overflow:auto}
-#connectDialog::backdrop{background:#edf3fb}
-.signin-shell{display:grid;grid-template-columns:1fr 1fr;min-height:460px}
-.signin-brand{background:linear-gradient(140deg,#142747,#2054a0);padding:46px 34px;color:white;position:relative;display:flex;flex-direction:column;justify-content:center}
+dialog#connectDialog{box-sizing:border-box;position:fixed;inset:0;margin:auto;padding:0;border:0;border-radius:16px;width:min(900px,calc(100vw - 48px));max-width:calc(100vw - 48px);height:fit-content;max-height:calc(100dvh - 48px);color:#203a5e;background:white;box-shadow:0 18px 65px #17365d25;overflow-x:hidden;overflow-y:auto}
+dialog#connectDialog::backdrop{background:#edf3fb}
+.signin-shell{display:grid;grid-template-columns:minmax(0,0.94fr) minmax(0,1.06fr);min-height:0;width:100%;align-items:stretch}
+.signin-brand{min-width:0;background:linear-gradient(140deg,#142747,#2054a0);padding:36px 32px;color:white;position:relative;display:flex;flex-direction:column;justify-content:center}
 .signin-emblem{display:grid;place-items:center;width:54px;height:54px;background:#397fe4;color:#fff;border-radius:12px;margin-bottom:20px}.signin-emblem svg{width:29px;height:29px}
 .signin-brand h1{font:750 38px system-ui;margin:0 0 8px;letter-spacing:-.8px}
 .signin-company{font:600 11px system-ui;letter-spacing:1.4px;color:#c7d9f8}
-.signin-rule{height:1px;background:#ffffff38;margin:26px 0 20px;width:70%}
-.signin-brand h2{color:#fff;font-size:23px;margin:0 0 8px}.signin-brand p{color:#c9dcfa;font-size:15px}.signin-footer{margin-top:35px;font-size:12px;color:#b5caed}
-.signin-form{padding:45px 35px;align-self:center}
+.signin-rule{height:1px;background:#ffffff38;margin:21px 0 16px;width:70%}
+.signin-brand h2{color:#fff;font-size:23px;margin:0 0 8px}.signin-brand p{color:#c9dcfa;font-size:15px}.signin-footer{margin-top:24px;font-size:12px;color:#b5caed}
+.signin-form{min-width:0;padding:34px 36px;align-self:center}
 .signin-welcome{font-size:14px;color:#2267d2;font-weight:600}.signin-form h2{font-size:30px;margin:4px 0 8px}
-.signin-form form{margin-top:23px}.password-wrap{display:flex;align-items:center;gap:6px;border:1px solid #d3dfef;border-radius:8px;padding-right:6px;background:#fff}
+.signin-form form{margin-top:18px}.password-wrap{display:flex;align-items:center;gap:6px;border:1px solid #d3dfef;border-radius:8px;padding-right:6px;background:#fff}
 #connectDialog .password-wrap input{border:0;margin:0;min-width:0;padding:12px;background:transparent;outline:none}.password-wrap:focus-within{outline:2px solid #91bbf8}
 #passwordToggle{padding:6px 10px;font-size:12px;border:0;background:#edf4ff;color:#285bb0;flex-shrink:0}
-.remember-row{display:flex;align-items:flex-start;gap:10px;margin:18px 0;cursor:pointer;color:#334c6b}.remember-row b{display:block;font:600 13px system-ui}.remember-row small{display:block;color:#6b7c96;font-size:12px;margin-top:4px}
+.remember-row{display:flex;align-items:flex-start;gap:10px;margin:14px 0;cursor:pointer;color:#334c6b}.remember-row b{display:block;font:600 13px system-ui}.remember-row small{display:block;color:#6b7c96;font-size:12px;margin-top:4px}
 #connectDialog .remember-row input{width:17px;height:17px;margin:2px 0 0;accent-color:#2267d2}
-#loginButton{width:100%;display:flex;justify-content:center;gap:12px;font-size:16px;padding:11px 15px}
-#loginMessage{min-height:18px;color:#a33747;overflow-wrap:anywhere}.signin-note{font-size:12px;color:#6b7c96;border-top:1px solid #e2e8f1;padding-top:12px;margin:14px 0 0}
-@media(max-width:650px){.signin-shell{grid-template-columns:1fr}.signin-brand{padding:21px 25px;min-height:0}.signin-brand h1{font-size:29px}.signin-emblem{width:36px;height:36px;margin:0 0 9px}.signin-emblem svg{width:20px;height:20px}.signin-brand .signin-rule,.signin-brand h2,.signin-brand p,.signin-footer{display:none}.signin-form{padding:25px}.signin-form h2{font-size:26px}}
+#loginButton{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;white-space:nowrap;font-size:16px;padding:11px 15px}
+#loginMessage{min-height:0;color:#a33747;overflow-wrap:anywhere}#connectDialog #loginMessage:empty{display:none;margin:0}.signin-note{font-size:12px;color:#6b7c96;border-top:1px solid #e2e8f1;padding-top:12px;margin:14px 0 0}
+@media(max-width:720px){dialog#connectDialog{width:min(480px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px)}.signin-shell{grid-template-columns:minmax(0,1fr)}.signin-brand{padding:21px 25px;min-height:0}.signin-brand h1{font-size:29px}.signin-emblem{width:36px;height:36px;margin:0 0 9px}.signin-emblem svg{width:20px;height:20px}.signin-brand .signin-rule,.signin-brand h2,.signin-brand p,.signin-footer{display:none}.signin-form{padding:25px}.signin-form h2{font-size:26px}}
 }
+@media screen and (min-width:721px) and (max-height:610px){.signin-brand{padding:24px 30px}.signin-form{padding:22px 30px}.signin-emblem{width:40px;height:40px;margin-bottom:12px}.signin-rule{margin:15px 0}.signin-footer{margin-top:16px}.signin-form form{margin-top:10px}.remember-row{margin:10px 0}.signin-note{margin-top:9px;padding-top:8px}}
 /* Six distinct invoice styles; print-safe rules. */
 .invoice{--inv-accent:#173b65}.invoice .grid{align-items:start}
 .invoice.azure{--inv-accent:#205da6;border-top:7px solid #205da6}
