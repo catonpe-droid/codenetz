@@ -1,7 +1,8 @@
 /**
- * AdDesk API v2. Frontend runs on CodeNetz; this script stores data only.
- * Keep SPREADSHEET_ID unchanged. Set API_ACCESS_KEY to a random secret
- * of at least 32 characters in Script Properties. Never commit it.
+ * AdDesk API v3. Frontend runs on CodeNetz; this script stores data only.
+ * Keep SPREADSHEET_ID unchanged. Keep API_ACCESS_KEY in Script Properties; existing keys still work.
+ * New passwords must be 8–128 characters with uppercase, lowercase, number and symbol.
+ * Prefer a unique randomly generated password of at least 12 characters. Never commit it.
  * Deploy web app as owner with access Anyone; API authenticates every POST.
  * No data is exposed by GET. Keep the spreadsheet private.
  */
@@ -18,20 +19,46 @@ function sheet_(){
   if(!sh){sh=ss.insertSheet('Workspace');sh.appendRow(['Revision','Saved at','Saved by','JSON chunk']);}
   return sh;
 }
-function doGet(){return json_({ok:true,service:'Muktarang AdDesk API',version:2});}
+function doGet(){return json_({ok:true,service:'Muktarang AdDesk API',version:3});}
 function json_(value){return ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON);}
 function validKey_(candidate){
   var secret=PropertiesService.getScriptProperties().getProperty('API_ACCESS_KEY')||'';
-  if(secret.length<32||typeof candidate!=='string'||candidate.length>512)return false;
+  if(secret.length<8||typeof candidate!=='string'||candidate.length>512)return false;
   var a=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,secret,Utilities.Charset.UTF_8);
   var b=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,candidate,Utilities.Charset.UTF_8);
   var diff=0;for(var i=0;i<a.length;i++)diff|=a[i]^b[i];return diff===0;
+}
+function passwordPolicy_(p){
+  return typeof p==='string'&&p.length>=8&&p.length<=128&&/[A-Z]/.test(p)&&/[a-z]/.test(p)&&/[0-9]/.test(p)&&/[^A-Za-z0-9\s]/.test(p)&&!/\s/.test(p);
+}
+function authenticate_(q){
+  var lock=LockService.getScriptLock();lock.waitLock(10000);
+  try{
+    var props=PropertiesService.getScriptProperties(),now=Date.now();
+    var state;try{state=JSON.parse(props.getProperty('AD_AUTH_LIMIT')||'{}');}catch(e){state={};}
+    if(Number(state.until||0)>now)throw new Error('Too many attempts. Try again in five minutes.');
+    if(!state.start||now-state.start>600000||state.until)state={start:now,count:0,until:0};
+    if(!validKey_(q.key)){
+      state.count=(state.count||0)+1;
+      if(state.count>=5)state.until=now+300000;
+      props.setProperty('AD_AUTH_LIMIT',JSON.stringify(state));
+      throw new Error(state.until?'Too many attempts. Try again in five minutes.':'Incorrect password');
+    }
+    props.deleteProperty('AD_AUTH_LIMIT');
+    if(q.action==='changePassword'){
+      if(!passwordPolicy_(q.newPassword))throw new Error('Use 8–128 characters with uppercase, lowercase, number and symbol; no spaces.');
+      if(q.newPassword===q.key)throw new Error('Choose a different password.');
+      props.setProperty('API_ACCESS_KEY',q.newPassword);
+    }
+  }finally{lock.releaseLock();}
 }
 function doPost(e){
   try{
     if(!e||!e.postData||!e.postData.contents||e.postData.contents.length>2100000)return json_({ok:false,error:'Invalid request'});
     var q=JSON.parse(e.postData.contents);
-    if(!q||!validKey_(q.key))return json_({ok:false,error:'Access denied'});
+    if(!q||typeof q!=='object'||Array.isArray(q))return json_({ok:false,error:'Invalid request'});
+    authenticate_(q);
+    if(q.action==='changePassword')return json_({ok:true,result:{changed:true}});
     if(q.action==='load')return json_({ok:true,result:loadWorkspace_()});
     if(q.action==='save')return json_({ok:true,result:saveWorkspace_(q.data,q.revision,'API administrator')});
     return json_({ok:false,error:'Unknown action'});
