@@ -1,5 +1,5 @@
 /**
- * AdDesk API v5. Frontend runs on CodeNetz; this script stores data only.
+ * AdDesk API v6. Frontend runs on CodeNetz; this script stores data only.
  * Keep SPREADSHEET_ID unchanged. Keep API_ACCESS_KEY in Script Properties; existing keys still work.
  * New passwords must be 8–128 characters with uppercase, lowercase, number and symbol.
  * Prefer a unique randomly generated password of at least 12 characters. Never commit it.
@@ -19,7 +19,7 @@ function sheet_(){
   if(!sh){sh=ss.insertSheet('Workspace');sh.appendRow(['Revision','Saved at','Saved by','JSON chunk']);}
   return sh;
 }
-function doGet(){return json_({ok:true,service:'Muktarang AdDesk API',version:5});}
+function doGet(){return json_({ok:true,service:'Muktarang AdDesk API',version:6});}
 function json_(value){return ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON);}
 function validKey_(candidate){
   var secret=PropertiesService.getScriptProperties().getProperty('API_ACCESS_KEY')||'';
@@ -45,6 +45,13 @@ function issueToken_(props,sessions,now){
  return token;
 }
 function authenticate_(q){
+ // A trusted-session load only verifies an existing token. It must not wait
+ // behind a slow spreadsheet write or take the global mutation lock.
+ if(q.action==='load'&&typeof q.key==='string'&&/^adt1_[0-9a-f]{64}$/i.test(q.key)){
+  var p=PropertiesService.getScriptProperties(),h=tokenHash_(q.key);
+  if(!sessions_(p,Date.now()).some(function(s){return s.hash===h;}))throw new Error('Trusted session expired. Reconnect with password.');
+  return {};
+ }
  var lock=LockService.getScriptLock();lock.waitLock(25000);
  try{
   var props=PropertiesService.getScriptProperties(),now=Date.now(),sessions=sessions_(props,now);
@@ -62,7 +69,7 @@ function authenticate_(q){
    }
    props.deleteProperty('AD_AUTH_LIMIT');
   }
-  if(q.action==='trustedLogin'){
+  if(q.action==='trustedLogin'||q.action==='loginAndLoad'){
    if(isToken)throw new Error('Password required');
    return {token:issueToken_(props,sessions,now),expiresInDays:7};
   }
@@ -87,6 +94,10 @@ function doPost(e){
   var q=JSON.parse(e.postData.contents);
   if(!q||typeof q!=='object'||Array.isArray(q))return json_({ok:false,error:'Invalid request'});
   var auth=authenticate_(q);
+  if(q.action==='loginAndLoad'){
+   var snapshot=loadWorkspace_();
+   return json_({ok:true,result:{token:auth.token,expiresInDays:auth.expiresInDays,data:snapshot.data,revision:snapshot.revision}});
+  }
   if(['trustedLogin','logout','changePassword'].indexOf(q.action)>=0)return json_({ok:true,result:auth});
   if(q.action==='load')return json_({ok:true,result:loadWorkspace_()});
   if(q.action==='save')return json_({ok:true,result:saveWorkspace_(q.data,q.revision,'API administrator')});
@@ -113,9 +124,32 @@ function read_(sh){
   return {revision:rev,data:chunks.reverse().join('')};
 }
 function loadWorkspace(){authorize_();return loadWorkspace_();}
+function completeSnapshot_(snapshot){
+ if(snapshot.revision===0&&snapshot.data===null)return true;
+ if(!Number.isSafeInteger(snapshot.revision)||snapshot.revision<1||typeof snapshot.data!=='string')return false;
+ try{
+  var d=JSON.parse(snapshot.data);
+  return !!d&&Array.isArray(d.bookings)&&Array.isArray(d.rates)&&Array.isArray(d.audit)&&!!d.settings&&Number.isSafeInteger(d.seq)&&Number.isSafeInteger(d.pseq);
+ }catch(e){return false;}
+}
 function loadWorkspace_(){
-  var lock=LockService.getScriptLock();lock.waitLock(25000);
-  try{return read_(sheet_());}finally{lock.releaseLock();}
+ // Save appends complete revisions and never modifies historical rows.
+ // Read an immutable row range without holding the global write lock.
+ // If a concurrent append is not yet visible in full, fall back to the
+ // existing locked read. Never return incomplete or empty fabricated data.
+ var id=PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID');
+ if(!id)throw new Error('Set SPREADSHEET_ID in script properties.');
+ var sh=SpreadsheetApp.openById(id).getSheetByName('Workspace');
+ if(sh){
+  var snapshot=read_(sh);
+  if(completeSnapshot_(snapshot))return snapshot;
+ }
+ var lock=LockService.getScriptLock();lock.waitLock(25000);
+ try{
+  var stable=read_(sheet_());
+  if(!completeSnapshot_(stable))throw new Error('Workspace snapshot is incomplete. Contact administrator.');
+  return stable;
+ }finally{lock.releaseLock();}
 }
 function validate_(d){
   if(!d||!Array.isArray(d.bookings)||!Array.isArray(d.rates)||!Array.isArray(d.audit)||!d.settings||!Number.isSafeInteger(d.seq)||!Number.isSafeInteger(d.pseq))throw new Error('Invalid workspace.');
