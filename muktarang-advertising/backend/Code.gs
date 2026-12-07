@@ -1,5 +1,5 @@
 /**
- * AdDesk API v4. Frontend runs on CodeNetz; this script stores data only.
+ * AdDesk API v5. Frontend runs on CodeNetz; this script stores data only.
  * Keep SPREADSHEET_ID unchanged. Keep API_ACCESS_KEY in Script Properties; existing keys still work.
  * New passwords must be 8–128 characters with uppercase, lowercase, number and symbol.
  * Prefer a unique randomly generated password of at least 12 characters. Never commit it.
@@ -19,7 +19,7 @@ function sheet_(){
   if(!sh){sh=ss.insertSheet('Workspace');sh.appendRow(['Revision','Saved at','Saved by','JSON chunk']);}
   return sh;
 }
-function doGet(){return json_({ok:true,service:'Muktarang AdDesk API',version:4});}
+function doGet(){return json_({ok:true,service:'Muktarang AdDesk API',version:5});}
 function json_(value){return ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON);}
 function validKey_(candidate){
   var secret=PropertiesService.getScriptProperties().getProperty('API_ACCESS_KEY')||'';
@@ -45,7 +45,7 @@ function issueToken_(props,sessions,now){
  return token;
 }
 function authenticate_(q){
- var lock=LockService.getScriptLock();lock.waitLock(10000);
+ var lock=LockService.getScriptLock();lock.waitLock(25000);
  try{
   var props=PropertiesService.getScriptProperties(),now=Date.now(),sessions=sessions_(props,now);
   var isToken=typeof q.key==='string'&&/^adt1_[0-9a-f]{64}$/i.test(q.key);
@@ -96,12 +96,25 @@ function doPost(e){
 function read_(sh){
   var n=sh.getLastRow();
   if(n<2)return {revision:0,data:null};
-  var rows=sh.getRange(2,1,n-1,4).getValues(), rev=Number(rows[rows.length-1][0]), data=rows.filter(function(r){return Number(r[0])===rev;}).map(function(r){return String(r[3]).slice(1);}).join('');
-  return {revision:rev,data:data};
+  // Revisions are appended as contiguous chunks. Read only the newest revision,
+  // not the entire historical workspace, to shorten the shared lock hold.
+  var rev=null, chunks=[], end=n, done=false;
+  while(end>=2&&!done){
+    var start=Math.max(2,end-63);
+    var rows=sh.getRange(start,1,end-start+1,4).getValues();
+    for(var i=rows.length-1;i>=0;i--){
+      var rowRev=Number(rows[i][0]);
+      if(rev===null)rev=rowRev;
+      if(rowRev!==rev){done=true;break;}
+      chunks.push(String(rows[i][3]).slice(1));
+    }
+    end=start-1;
+  }
+  return {revision:rev,data:chunks.reverse().join('')};
 }
 function loadWorkspace(){authorize_();return loadWorkspace_();}
 function loadWorkspace_(){
-  var lock=LockService.getScriptLock();lock.waitLock(10000);
+  var lock=LockService.getScriptLock();lock.waitLock(25000);
   try{return read_(sheet_());}finally{lock.releaseLock();}
 }
 function validate_(d){
@@ -122,7 +135,7 @@ function saveWorkspace(raw,expectedRevision){return saveWorkspace_(raw,expectedR
 function saveWorkspace_(raw,expectedRevision,email){
   if(typeof raw!=='string'||raw.length>2000000)throw new Error('Workspace exceeds 2 MB; migration required.');
   var d=JSON.parse(raw);validate_(d);
-  var lock=LockService.getScriptLock();lock.waitLock(15000);
+  var lock=LockService.getScriptLock();lock.waitLock(25000);
   try{
     var sh=sheet_(),old=read_(sh);
     if(old.revision!==Number(expectedRevision))throw new Error('Another user saved a newer version. Reload and re-enter your change.');
