@@ -255,24 +255,29 @@ input:not([type=checkbox]),select,textarea{font-size:16px;min-height:42px}
 }
 @media print{.mobile-menu-toggle{display:none!important}}
 
-/* Dedicated Muktarang payment receipt — independent of invoice themes. */
-.mm-receipt{box-sizing:border-box;background:#fff;color:#111;font:14px/1.55 Arial,Helvetica,sans-serif;max-width:790px;margin:18px auto;padding:30px 34px;border:1px solid #222;box-shadow:0 2px 12px #0000000d;overflow-wrap:anywhere}
-.mmr-head{text-align:center;position:relative;padding:0 0 16px;border-bottom:2px solid #222}
-.mmr-head h1{font:700 25px/1.25 Arial,Helvetica,sans-serif;letter-spacing:.4px;margin:0 0 9px}
-.mmr-head>div{font-size:12px;line-height:1.5}
-.mmr-logo{display:block;max-height:55px;max-width:110px;object-fit:contain;margin:0 auto 9px}
-.mm-receipt h2{text-align:center;font:700 18px/1.3 Arial,Helvetica,sans-serif;letter-spacing:1px;text-decoration:underline;text-underline-offset:4px;margin:19px 0 20px}
-.mmr-meta{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:7px}
-.mmr-row{display:flex;align-items:baseline;gap:8px;margin:12px 0;break-inside:avoid}
-.mmr-row>b{flex:0 0 auto}.mmr-value{flex:1;min-width:0;min-height:22px;white-space:pre-wrap;border-bottom:1px solid #777;padding:0 4px 3px}
-.mmr-amount .mmr-value{font-weight:700;font-size:17px}
-.mmr-statement{margin:22px 0 12px;line-height:1.7}
-.mmr-sign{text-align:right;margin-top:34px;font-size:13px;break-inside:avoid}
+
+/* Dedicated Muktarang payment receipt — navy, royal blue and amber. */
+.mm-receipt{--rc-navy:#172e56;--rc-blue:#235ab0;--rc-gold:#e7a32c;box-sizing:border-box;background:#fff;color:#24354b;font:14px/1.55 Arial,Helvetica,sans-serif;max-width:790px;margin:18px auto;padding:0 32px 25px;border:1px solid #d4ddeb;border-radius:12px;border-bottom:5px solid var(--rc-gold);box-shadow:0 8px 30px #172e561a;overflow:hidden;overflow-wrap:anywhere;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.mmr-head{text-align:center;position:relative;margin:0 -32px;padding:25px 24px 22px;border-top:5px solid var(--rc-gold);border-bottom:4px solid var(--rc-gold);background:linear-gradient(115deg,#172e56 0%,#235ab0 100%);color:#fff}
+.mmr-head h1{font:700 26px/1.25 Arial,Helvetica,sans-serif;letter-spacing:.7px;margin:0 0 9px;color:#fff}
+.mmr-head>div{font-size:12px;line-height:1.6;color:#fff}
+.mmr-logo{display:block;max-height:64px;max-width:130px;object-fit:contain;background:#fff;padding:6px 10px;border-radius:6px;margin:0 auto 11px}
+.mm-receipt h2{width:max-content;max-width:100%;margin:20px auto 18px;text-align:center;font:700 18px/1.35 Arial,Helvetica,sans-serif;letter-spacing:1.3px;color:var(--rc-navy);padding:7px 18px;border-bottom:3px solid var(--rc-gold)}
+.mmr-meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 16px;padding:11px 15px;background:#edf3fc;border:1px solid #dbe6f6;border-radius:8px}
+.mmr-row{display:flex;align-items:baseline;gap:10px;margin:13px 0;break-inside:avoid}
+.mmr-row>b{flex:0 0 auto;color:var(--rc-navy);font-weight:700}
+.mmr-value{flex:1;min-width:0;min-height:22px;white-space:pre-wrap;border-bottom:1px solid #cbd7e7;padding:0 4px 4px;color:#24354b}
+.mmr-meta .mmr-row{margin:0;align-items:center;gap:8px}.mmr-meta .mmr-value{border:0;padding:0;font-weight:700;min-height:0;color:var(--rc-blue)}
+.mmr-amount{align-items:center;background:#eef4ff;border:1px solid #cbdcf5;border-left:5px solid var(--rc-blue);border-radius:8px;padding:13px 16px;margin:18px 0 14px}
+.mmr-amount .mmr-value{font-weight:700;font-size:27px;color:var(--rc-blue);text-align:right;border:0;padding:0}
+.mmr-statement{margin:19px 0 12px;line-height:1.7;background:#fff8e9;border:1px solid #f0dfbd;border-left:4px solid var(--rc-gold);border-radius:6px;padding:11px 14px;color:#34445a}
+.mmr-statement b{color:var(--rc-navy)}
+.mmr-sign{text-align:right;margin-top:30px;font-size:13px;color:var(--rc-navy);font-weight:700;break-inside:avoid}
 .mmr-sign>div{margin-top:35px;display:flex;align-items:baseline;justify-content:flex-end;gap:7px}
-.mmr-sign span{display:inline-block;width:155px;border-bottom:1px solid #222}
-.mmr-demo{text-align:center;color:#555;border:1px dashed #888;font-weight:700;margin-bottom:10px;padding:4px}
-@media screen and (max-width:620px){.mm-receipt{padding:20px 15px}.mmr-head h1{font-size:19px}.mmr-meta{grid-template-columns:1fr;gap:0}.mmr-row{flex-wrap:wrap;gap:4px}.mmr-value{flex:1 1 150px}.mmr-sign>div{flex-wrap:wrap}}
-@media print{.mm-receipt{width:100%;max-width:none;margin:0;padding:7mm 8mm;box-shadow:none;border:1px solid #222;font-size:12px;break-inside:avoid}.mmr-head h1{font-size:21px}.mmr-head>div{font-size:11px}.mmr-head{padding-bottom:10px}.mmr-logo{max-height:14mm}.mm-receipt h2{font-size:16px;margin:12px 0}.mmr-row{margin:8px 0}.mmr-value{min-height:18px}.mmr-statement{margin:15px 0 8px}.mmr-sign{margin-top:20px}.mmr-sign>div{margin-top:24px}}
+.mmr-sign span{display:inline-block;width:155px;border-bottom:1px solid #647b99}
+.mmr-demo{text-align:center;color:#8b381b;background:#fff3dc;border:1px dashed #cc9437;font-weight:700;margin:10px 0;padding:5px}
+@media screen and (max-width:620px){.mm-receipt{padding:0 15px 20px;border-radius:8px}.mmr-head{margin:0 -15px;padding:20px 12px 17px}.mmr-head h1{font-size:20px}.mmr-head>div{font-size:11px}.mm-receipt h2{font-size:16px}.mmr-meta{grid-template-columns:1fr;gap:9px}.mmr-row{flex-wrap:wrap;gap:4px}.mmr-value{flex:1 1 150px}.mmr-amount{padding:11px}.mmr-amount .mmr-value{font-size:23px}.mmr-sign>div{flex-wrap:wrap}}
+@media print{.mm-receipt{width:100%;max-width:none;margin:0;padding:0 7mm 6mm;box-shadow:none;border:1px solid #b5c7df;border-bottom:3px solid #e7a32c;border-radius:4px;font-size:12px;break-inside:avoid}.mmr-head{margin:0 -7mm;padding:5mm 5mm 4mm;border-top-width:3px;border-bottom-width:3px}.mmr-head h1{font-size:22px}.mmr-head>div{font-size:11px}.mmr-logo{max-height:15mm}.mm-receipt h2{font-size:16px;margin:12px auto;padding:4px 12px}.mmr-meta{padding:8px 12px;margin-bottom:12px}.mmr-row{margin:8px 0}.mmr-value{min-height:18px}.mmr-amount{padding:9px 12px;margin:12px 0}.mmr-amount .mmr-value{font-size:23px}.mmr-statement{margin:12px 0 8px;padding:8px 11px}.mmr-sign{margin-top:19px}.mmr-sign>div{margin-top:23px}}
 </style></head><body><aside><div class="brand"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 18h18M6 15V9m6 6V4m6 11v-4"/></svg></span><span>AdDesk<small>MUKTARANG MULTIMEDIA</small></span></div><button class="mobile-menu-toggle" id="mobileMenuToggle" type="button" aria-label="मेनू उघडा" aria-controls="nav" aria-expanded="false" onclick="toggleMobileMenu()">☰</button><nav id="nav"></nav><p class="muted side-footer">Muktarang Multimedia<br>AdDesk · Business Suite</p></aside><main><header><div><div class="muted">जाहिरात व बिलिंग व्यवस्थापन / MUKTARANG MULTIMEDIA</div><h1 id="heading">डॅशबोर्ड</h1></div><div class="header-actions"><button class="light" id="demoTop" hidden onclick="enterDemo()">डेमो</button><button class="light" id="connectTop" onclick="openConnect()">डेटाबेस जोडा</button><button class="light" id="sessionExit" hidden onclick="exitWorkspace()">बाहेर पडा</button><button id="newBookingTop" hidden onclick="go('New booking')">＋ नवीन बुकिंग</button></div></header><div class="notice" id="mode">प्रात्यक्षिक प्रणाली • फक्त काल्पनिक माहिती वापरा. प्रत्यक्ष कामासाठी खासगी डेटाबेस आवश्यक आहे.</div><div id="app"></div></main><dialog id="connectDialog" aria-labelledby="connectTitle"><div class="signin-shell"><section class="signin-brand"><div class="signin-emblem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 18h18M6 15V9m6 6V4m6 11v-4"/></svg></div><h1>AdDesk</h1><div class="signin-company">MUKTARANG MULTIMEDIA</div><div class="signin-rule"></div><h2>जाहिरात व बिलिंग व्यवस्थापन</h2><p>बुकिंग, बिलिंग, पेमेंट आणि अहवाल</p><div class="signin-footer">Muktarang Multimedia · Business Suite</div></section><section class="signin-form"><div class="signin-welcome">स्वागत आहे</div><h2 id="connectTitle">लॉगिन करा</h2><p class="muted">आपले कार्यक्षेत्र उघडण्यासाठी पासवर्ड भरा.</p><form onsubmit="event.preventDefault();connectLive()"><label for="accessKey">पासवर्ड</label><div class="password-wrap"><input id="accessKey" type="password" required minlength="8" autocomplete="current-password" placeholder="तुमचा पासवर्ड" autofocus><button id="passwordToggle" type="button" class="light" onclick="toggleLoginPassword()" aria-label="पासवर्ड दाखवा" aria-pressed="false">दाखवा</button></div><label class="remember-row"><input id="rememberPC" type="checkbox"><span><b>Remember this PC</b><small>या संगणकावर सात दिवस लॉगिन लक्षात ठेवा.</small></span></label><button id="loginButton" type="submit">लॉगिन करा <span aria-hidden="true">→</span></button><p id="loginMessage" role="status" class="muted"></p><button type="button" class="light" id="retrySaved" hidden onclick="retrySavedSession()">पुन्हा प्रयत्न करा</button></form><p class="signin-note">हा पर्याय फक्त स्वतःच्या विश्वासू संगणकावर वापरा.</p></section></div></dialog><div id="toast"></div><div id="savingOverlay" hidden><div class="panel">डेटाबेसमध्ये नोंद सेव्ह होत आहे...</div></div>
 <script>
 'use strict';
